@@ -1,0 +1,125 @@
+import React, {useEffect, useState} from 'react';
+import {AbsoluteFill, Audio, continueRender, delayRender, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {loadFont} from '@remotion/fonts';
+import {Accroche, Carte, CarteFin, Chapitres, Compteur, Grain, GrandTitre, Groupe, IconeAnim, Lumiere, Mot, SousTitres} from './Effets';
+import {clamp, easeIn, easeInOut, easeOut, inOut, lerp, Theme} from './outils';
+
+type Props = {
+  fps: number; duree: number; largeur: number; hauteur: number;
+  video: string; dureeVideo: number; theme: Theme; polices: {famille: string; fichier: string; graisse: string}[];
+  mots: Mot[]; groupes: Groupe[]; effets: any[]; coupes: number[]; chapitres: any[];
+  sons: {fichier: string; debut: number; volume: number}[];
+  musique: null | {fichier: string; volumes: number[]};
+  ambiance: {grain: number; etalonnage: string; vignette: number};
+};
+
+const CADRAGES = [
+  {s: 1.0, x: 0, y: 0},
+  {s: 1.16, x: -40, y: -90},
+  {s: 1.08, x: 35, y: -40},
+  {s: 1.22, x: 0, y: -130},
+];
+
+const actifs = (effets: any[], type: string, t: number) => effets.filter((e) => e.type === type && t >= e.debut && t < e.fin);
+
+/** etat de la camera a l'instant t (cadrage par coupe, lente avancee, zooms, panoramique) */
+const camera = (p: Props, t: number) => {
+  const coupes = [...(p.coupes ?? [])].sort((a, b) => a - b);
+  const idx = coupes.filter((c) => c <= t).length;
+  const debutPlan = idx ? coupes[idx - 1] : 0;
+  const c = CADRAGES[idx % CADRAGES.length];
+  let s = c.s * (1 + 0.018 * (t - debutPlan));          // lente avancee
+  for (const z of p.effets.filter((e) => e.type === 'zoom')) {
+    const a = clamp((t - z.debut) / 0.3), b = clamp((z.fin - t) / 0.3);
+    s *= 1 + ((z.echelle ?? 1.2) - 1) * easeInOut(Math.min(a, b));
+  }
+  let px = 0;
+  for (const w of p.effets.filter((e) => e.type === 'transition' && e.style === 'panoramique')) {
+    const d = w.duree ?? 0.34, u = (t - (w.temps - d / 2)) / d;
+    if (u >= 0 && u <= 1) px = u < 0.5 ? -easeIn(u * 2) * 1080 : 1080 * (1 - easeOut((u - 0.5) * 2));
+  }
+  return {s, x: c.x, y: c.y, px};
+};
+
+export const Video: React.FC<Props> = (p) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const t = frame / fps;
+  const th = p.theme;
+
+  const [h] = useState(() => delayRender('polices'));
+  useEffect(() => {
+    Promise.all(p.polices.map((f) => loadFont({family: f.famille, url: staticFile(f.fichier), weight: f.graisse})))
+      .then(() => continueRender(h)).catch((err) => { console.error(err); continueRender(h); });
+  }, []);
+
+  // ---- camera + flou de mouvement (calcule a partir de la vitesse entre deux images)
+  const cam = camera(p, t), camAv = camera(p, t - 1 / fps);
+  const flouZoom = Math.min(14, Math.abs(cam.s - camAv.s) * fps * 9);
+  const flouPano = Math.min(60, Math.abs(cam.px - camAv.px) / 6);
+
+  // ---- carte (video reduite) et grand titre (video floutee)
+  const carte = p.effets.find((e) => e.type === 'carte' && t >= e.debut - 0.01 && t < e.fin + 0.4);
+  const kc = carte ? inOut(t, carte.debut, carte.fin, 0.4, 0.35) : 0;
+  const titre = p.effets.find((e) => e.type === 'titre' && t >= e.debut && t < e.fin + 0.3);
+  const kt = titre ? inOut(t, titre.debut, titre.fin + 0.25, 0.25, 0.3) : 0;
+  const echCarte = lerp(1, 0.42, kc);
+  const fin = p.effets.find((e) => e.type === 'fin');
+
+  const videoStyle: React.CSSProperties = {
+    transform: `translateX(${cam.px}px) translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`,
+    filter: `${p.ambiance.etalonnage} blur(${(flouZoom + kt * 26).toFixed(2)}px) brightness(${lerp(1, 0.62, kt)})${flouPano > 0.5 ? ' url(#pano)' : ''}`,
+  };
+
+  const masquerST = actifs(p.effets, 'accroche', t).length > 0 || kt > 0.05 || (fin && t >= fin.debut);
+  const yST = lerp(th.ySousTitres, 1035, kc);
+
+  return (
+    <AbsoluteFill style={{background: th.noir}}>
+      <svg width="0" height="0" style={{position: 'absolute'}}>
+        <filter id="pano"><feGaussianBlur stdDeviation={`${flouPano} 0`} /></filter>
+      </svg>
+
+      {/* VIDEO (camera, carte, flou) */}
+      <AbsoluteFill style={{transform: `translateY(${-247 * kc}px) scale(${echCarte})`, transformOrigin: '50% 50%'}}>
+        <AbsoluteFill style={{borderRadius: 60 * kc / echCarte, overflow: 'hidden',
+          boxShadow: kc > 0 ? `0 ${40 * kc}px ${90 * kc}px rgba(0,0,0,${0.6 * kc})` : undefined,
+          border: kc > 0 ? `${4 * kc / echCarte}px solid rgba(255,255,255,${0.25 * kc})` : undefined}}>
+          <AbsoluteFill style={videoStyle}>
+            {t < p.dureeVideo && <OffthreadVideo src={staticFile(p.video)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />}
+          </AbsoluteFill>
+          {cam.px !== 0 && t < p.dureeVideo && (
+            <AbsoluteFill style={{...videoStyle, transform: `translateX(${cam.px + (cam.px < 0 ? 1080 : -1080)}px) translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`}}>
+              <OffthreadVideo src={staticFile(p.video)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+            </AbsoluteFill>)}
+          <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,${p.ambiance.vignette}) 100%)`}} />
+        </AbsoluteFill>
+      </AbsoluteFill>
+
+      {/* EFFETS */}
+      {actifs(p.effets, 'accroche', t).map((e, i) => <Accroche key={'a' + i} t={t} e={e} th={th} />)}
+      {titre && <GrandTitre t={t} e={titre} th={th} />}
+      {actifs(p.effets, 'carte', t).map((e, i) => <Carte key={'c' + i} t={t} e={e} th={th} />)}
+      {actifs(p.effets, 'compteur', t).map((e, i) => <Compteur key={'n' + i} t={t} e={e} th={th} />)}
+      {actifs(p.effets, 'icone', t).map((e, i) => <IconeAnim key={'i' + i} t={t} e={e} th={th} />)}
+
+      {!masquerST && <SousTitres t={t} mots={p.mots} groupes={p.groupes} th={th} echelle={lerp(1, 0.7, kc)} y={yST} />}
+
+      <Chapitres t={t} chapitres={p.chapitres} duree={fin ? fin.debut : p.duree} th={th}
+        visible={(1 - kt) * (fin && t >= fin.debut ? 0 : 1) * (actifs(p.effets, 'accroche', t).length ? 0 : 1)} />
+
+      {p.effets.filter((e) => e.type === 'transition' && e.style === 'lumiere').map((e, i) => <Lumiere key={'l' + i} t={t} e={e} th={th} />)}
+      {fin && <CarteFin t={t} e={fin} th={th} />}
+      <Grain frame={frame} force={p.ambiance.grain} />
+
+      {/* SON */}
+      {p.sons.map((s, i) => (
+        <Sequence key={'s' + i} from={Math.max(0, Math.round(s.debut * fps))} layout="none">
+          <Audio src={staticFile(s.fichier)} volume={s.volume} />
+        </Sequence>
+      ))}
+      {p.musique && <Audio src={staticFile(p.musique.fichier)} loop
+        volume={(f) => p.musique!.volumes[Math.min(f, p.musique!.volumes.length - 1)] ?? 0} />}
+    </AbsoluteFill>
+  );
+};
