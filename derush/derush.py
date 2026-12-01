@@ -281,7 +281,7 @@ def render(src, segs, out, fps_txt):
         labels.append(f"[v{i}][a{i}]")
     fc = ";".join(parts) + ";" + "".join(labels) + f"concat=n={len(segs)}:v=1:a=1[v][a]"
     fcf = out + ".filtre.txt"; open(fcf, "w").write(fc)
-    run(["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex_script", fcf, "-map", "[v]", "-map", "[a]",
+    run(["ffmpeg", "-v", "error", "-y", "-i", src, "-/filter_complex", fcf, "-map", "[v]", "-map", "[a]",
          "-r", fps_txt, "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "192k", "-ar", str(SR), out])
     os.remove(fcf)

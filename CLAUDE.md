@@ -59,4 +59,8 @@ cd moteur && npm install
 ffmpeg (avec libass) et Node sont déjà présents dans l'environnement cloud.
 
 ## Mac de l'utilisatrice (installé et vérifié le 30/11/2026)
-Node 26, `ffmpeg-full` (avec libass, via Homebrew), Python 3.15 + numpy + scipy. Attention : `ffmpeg` « normal » de Homebrew n'a **pas** libass, il faut `ffmpeg-full`.
+Node 26, `ffmpeg-full` (avec libass, via Homebrew), Python 3.15 + numpy + scipy + requests. Attention : `ffmpeg` « normal » de Homebrew n'a **pas** libass, il faut `ffmpeg-full`. Sur le Mac, `rendu.mjs` laisse Remotion utiliser son propre navigateur (pas de `/opt/pw-browsers`). La clé ElevenLabs est dans la variable `ELEVENLABS_API_KEY`.
+
+Attention dérush : quand une phrase revient plusieurs fois dans la vidéo brute, l'alignement peut assembler des morceaux de prises différentes. Toujours relire la liste des coupes dans `rapport.md`.
+
+Volume final : `composer.py` vise -14 LUFS, mais le pic peut dépasser -1 dB après l'encodage AAC. Le mesurer ; si besoin, ajouter un limiteur (`alimiter=limit=0.8`) sur le son.

@@ -1,0 +1,8 @@
+# Videos, rendus et fichiers de travail (non versionnes)
+*.mp4
+*.mov
+!moteur/essai/face_camera_essai.mp4
+*_derush_travail/
+moteur/public/media/
+moteur/node_modules/
+__pycache__/

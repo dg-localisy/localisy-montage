@@ -147,11 +147,19 @@ export const Compteur: React.FC<{t: number; e: any; th: Theme; dans?: boolean}> 
   const box: React.CSSProperties = dans
     ? {position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}
     : {position: 'absolute', top: (e.y ?? 0.3) * 1920 - taille * 0.6, width: W, display: 'flex', flexDirection: 'column', alignItems: 'center'};
+  // glitch leger (noir et blanc) juste apres l'arrivee du chiffre
+  const g = e.glitch && ts >= duree && ts < duree + 0.3 ? Math.round(ts * 30) : null;
+  const gx = g === null ? 0 : (random(`gx${g}${e.debut}`) - 0.5) * 36;
+  const texte = <>{e.prefixe ?? ''}{formatNombre(v, e.decimales ?? 0)}{e.suffixe ?? ''}</>;
+  const styleNb: React.CSSProperties = {fontFamily: th.police.titre, fontSize: taille, lineHeight: 1, fontVariantNumeric: 'tabular-nums'};
   return (
     <div style={{...box, opacity: k, textShadow: th.ombre, color: th.texte}}>
-      <div style={{fontFamily: th.police.titre, fontSize: taille, lineHeight: 1, transform: `scale(${impact * lerp(0.85, 1, k)})`,
-        fontVariantNumeric: 'tabular-nums'}}>
-        {e.prefixe ?? ''}{formatNombre(v, e.decimales ?? 0)}{e.suffixe ?? ''}
+      <div style={{position: 'relative', transform: `translateX(${gx}px) scale(${impact * lerp(0.85, 1, k)})`}}>
+        <div style={styleNb}>{texte}</div>
+        {g !== null && [-1, 1].map((d) => (
+          <div key={d} style={{...styleNb, position: 'absolute', inset: 0, textAlign: 'center', textShadow: 'none',
+            transform: `translateX(${d * (8 + random(`gd${g}${d}`) * 14)}px)`, opacity: 0.38,
+            clipPath: `inset(${Math.floor(random(`gt${g}${d}`) * 60)}% 0 ${Math.floor(random(`gb${g}${d}`) * 30)}% 0)`}}>{texte}</div>))}
       </div>
       {e.label && <div style={{fontFamily: th.police.normal, fontSize: 54, marginTop: 6, opacity: clamp((ts - 0.3) / 0.3)}}>{e.label}</div>}
     </div>

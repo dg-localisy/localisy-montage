@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {AbsoluteFill, Audio, continueRender, delayRender, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, continueRender, delayRender, OffthreadVideo, random, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {loadFont} from '@remotion/fonts';
 import {Accroche, Carte, CarteFin, Chapitres, Compteur, Grain, GrandTitre, Groupe, IconeAnim, Lumiere, Mot, SousTitres} from './Effets';
 import {clamp, easeIn, easeInOut, easeOut, inOut, lerp, Theme} from './outils';
@@ -30,7 +30,9 @@ const camera = (p: Props, t: number) => {
   const c = CADRAGES[idx % CADRAGES.length];
   let s = c.s * (1 + 0.018 * (t - debutPlan));          // lente avancee
   for (const z of p.effets.filter((e) => e.type === 'zoom')) {
-    const a = clamp((t - z.debut) / 0.3), b = clamp((z.fin - t) / 0.3);
+    const r = z.rampe ?? 0.3;   // rampe 0 = zoom sec (punch-in instantane)
+    if (r <= 0) { if (t >= z.debut && t < z.fin) s *= z.echelle ?? 1.2; continue; }
+    const a = clamp((t - z.debut) / r), b = clamp((z.fin - t) / r);
     s *= 1 + ((z.echelle ?? 1.2) - 1) * easeInOut(Math.min(a, b));
   }
   let px = 0;
@@ -55,7 +57,14 @@ export const Video: React.FC<Props> = (p) => {
 
   // ---- camera + flou de mouvement (calcule a partir de la vitesse entre deux images)
   const cam = camera(p, t), camAv = camera(p, t - 1 / fps);
-  const flouZoom = Math.min(14, Math.abs(cam.s - camAv.s) * fps * 9);
+  // glitch leger sur l'image (noir et blanc) : petits sauts horizontaux image par image
+  const gl = actifs(p.effets, 'glitch', t)[0];
+  const glx = gl ? (random(`glx${frame}`) - 0.5) * 50 : 0;
+  const glb = gl ? 1 + (random(`glb${frame}`) - 0.5) * 0.5 : 1;
+  // pas de flou sur une coupe seche (changement de cadrage ou zoom sec) : seulement sur les mouvements continus
+  const sautSec = (p.coupes ?? []).some((c) => c > t - 1 / fps && c <= t) ||
+    p.effets.some((e) => e.type === 'zoom' && (e.rampe ?? 0.3) <= 0 && ((e.debut > t - 1 / fps && e.debut <= t) || (e.fin > t - 1 / fps && e.fin <= t)));
+  const flouZoom = sautSec ? 0 : Math.min(14, Math.abs(cam.s - camAv.s) * fps * 9);
   const flouPano = Math.min(60, Math.abs(cam.px - camAv.px) / 6);
 
   // ---- carte (video reduite) et grand titre (video floutee)
@@ -67,8 +76,8 @@ export const Video: React.FC<Props> = (p) => {
   const fin = p.effets.find((e) => e.type === 'fin');
 
   const videoStyle: React.CSSProperties = {
-    transform: `translateX(${cam.px}px) translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`,
-    filter: `${p.ambiance.etalonnage} blur(${(flouZoom + kt * 26).toFixed(2)}px) brightness(${lerp(1, 0.62, kt)})${flouPano > 0.5 ? ' url(#pano)' : ''}`,
+    transform: `translateX(${cam.px + glx}px) translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`,
+    filter: `${p.ambiance.etalonnage} blur(${(flouZoom + kt * 26).toFixed(2)}px) brightness(${lerp(1, 0.62, kt) * glb})${flouPano > 0.5 ? ' url(#pano)' : ''}`,
   };
 
   const masquerST = actifs(p.effets, 'accroche', t).length > 0 || kt > 0.05 || (fin && t >= fin.debut);
