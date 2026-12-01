@@ -29,11 +29,14 @@ Le moteur lit automatiquement `ma-charte.json` (racine du dépôt) : couleurs, p
   - `gros_chiffre` (`valeur`, `label`)
   - `chat_ia` (`message`, `reponse`) : prévoir au moins 3,5 s, sinon la frappe est accélérée automatiquement
   - `checklist` (`items: [...]`)
-- `zoom` : `debut`, `fin`, `echelle` (avec flou de mouvement)
+- `zoom` : `debut`, `fin`, `echelle` (avec flou de mouvement). `"rampe": 0` = zoom sec instantané, sans flou (punch-in de la charte)
+- `glitch` : `debut`, `fin` (petits sauts de l'image, noir et blanc). Un `compteur` accepte aussi `"glitch": true`
 - `transition` : `style` = `lumiere` ou `panoramique`, `temps`
 - `fin` : `debut`, `duree`, `nom`, `sous_titre` (carte de fin ; à retirer pour respecter la charte « pas d'écran de fin »)
 
 Chaque animation reçoit automatiquement un effet sonore discret (whoosh, montée, impact, scintillement, pop, tic), fabriqué avec ffmpeg dans `public/sfx/`.
+Par effet : `"son": false` (aucun bruitage), `"son": "impact"` (seulement ce bruitage), `"volume_son": 0.1` (volume imposé). Charte : 5 à 10 bruitages par vidéo, jamais plus de 6 dB au-dessus de la voix (mesurer avant le rendu).
+Les compteurs et icônes se placent à `"y": 0.66` pour ne pas cacher le visage.
 
 ## Couleur d'accent
 `ma-charte.json` → `couleurs.accent_video`. Valeur actuelle : `#FFFFFF`, pour respecter votre règle « pas d'orange ». Avec un accent blanc, le mot actif se distingue parce que les autres mots sont légèrement atténués. Mettre `#FF4D00` pour passer le mot actif en orange.

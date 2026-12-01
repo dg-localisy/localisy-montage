@@ -105,6 +105,9 @@ def sons_des_effets(effets):
     add = lambda f, t, v: S.append({"fichier": f"sfx/{f}.wav", "debut": round(max(0, t), 3), "volume": v})
     for e in effets:
         ty = e["type"]
+        # "son": false -> aucun bruitage ; "son": "impact" -> seulement ce bruitage ; "volume_son" -> volume impose
+        if e.get("son") is False: continue
+        n0 = len(S)
         if ty == "accroche": add("montee", e["debut"], 0.22); add("tic", e["debut"] + 0.35, 0.12)
         elif ty == "titre": add("whoosh", e["debut"] - 0.12, 0.22); add("impact", e["debut"] + 0.28, 0.28)
         elif ty == "icone": add("pop", e["debut"], 0.3); add("scintillement", e["debut"] + 0.08, 0.14)
@@ -125,6 +128,10 @@ def sons_des_effets(effets):
             if e.get("style") == "panoramique": add("whoosh", e["temps"] - 0.25, 0.25)
             else: add("scintillement", e["temps"] - 0.3, 0.12); add("whoosh_doux", e["temps"] - 0.3, 0.12)
         elif ty == "fin": add("impact", e["debut"] + 0.2, 0.18); add("scintillement", e["debut"] + 0.45, 0.12)
+        if isinstance(e.get("son"), str):
+            S[n0:] = [x for x in S[n0:] if x["fichier"] == f"sfx/{e['son']}.wav"]
+        if "volume_son" in e:
+            for x in S[n0:]: x["volume"] = e["volume_son"]
     return S
 
 # ----------------------------------------------------------------------------- apercus a verifier
