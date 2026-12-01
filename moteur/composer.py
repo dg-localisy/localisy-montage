@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""
+MOTEUR D'ANIMATION LOCALISY
+    python3 composer.py effets.json            -> images d'apercu de chaque animation (a verifier)
+    python3 composer.py effets.json --video    -> rendu complet (apres verification des images)
+
+Lit ../ma-charte.json (racine du depot) + effets.json (temps en secondes).
+"""
+import argparse, difflib, json, math, os, re, shutil, subprocess, sys, unicodedata
+import numpy as np
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+PUBLIC = os.path.join(ICI, "public")
+RACINE = os.path.dirname(ICI)
+CHARTE = os.path.join(RACINE, "ma-charte.json")
+FPS = 30
+
+def run(cmd, **kw):
+    r = subprocess.run(cmd, capture_output=True, text=True, **kw)
+    if r.returncode: raise RuntimeError(" ".join(cmd[:3]) + "\n" + (r.stderr or r.stdout)[-3000:])
+    return r.stdout + r.stderr
+
+# ----------------------------------------------------------------------------- effets sonores (ffmpeg)
+SFX = {
+    # whoosh : bruit rose filtre, enveloppe en cloche, leger phaser
+    "whoosh": "anoisesrc=d=0.55:c=pink:a=0.9,highpass=f=250,lowpass=f=4500,"
+              "volume='pow(sin(PI*t/0.55),2)':eval=frame,aphaser=type=t:speed=2,afade=t=out:st=0.45:d=0.1",
+    # whoosh doux pour les zooms
+    "whoosh_doux": "anoisesrc=d=0.45:c=brown:a=0.9,lowpass=f=1800,volume='pow(sin(PI*t/0.45),2)':eval=frame",
+    # montee : glissando sinusoidal + souffle qui grossit
+    "montee": "aevalsrc='0.5*sin(2*PI*(180*t+380*t*t))*pow(t/0.9,2)+0.15*(random(0)-0.5)*t/0.9':d=0.9:s=48000,"
+              "lowpass=f=5000,afade=t=out:st=0.82:d=0.08",
+    # impact : basse qui chute + claquement
+    "impact": "aevalsrc='0.9*sin(2*PI*(70-25*t)*t)*exp(-7*t)+0.5*(random(0)-0.5)*exp(-45*t)':d=0.7:s=48000,lowpass=f=2500",
+    # scintillement : petites cloches aigues en cascade
+    "scintillement": "aevalsrc='0.35*sin(2*PI*2637*t)*exp(-9*t)+0.3*sin(2*PI*3520*t)*exp(-9*(t-0.07))*gt(t,0.07)"
+                     "+0.25*sin(2*PI*4186*t)*exp(-9*(t-0.14))*gt(t,0.14)+0.2*sin(2*PI*5274*t)*exp(-10*(t-0.21))*gt(t,0.21)':d=0.8:s=48000",
+    # pop : petit rebond (icones, bulle de chat)
+    "pop": "aevalsrc='0.8*sin(2*PI*(500+900*exp(-30*t))*t)*exp(-22*t)':d=0.25:s=48000",
+    # tic : coche, frappe
+    "tic": "aevalsrc='0.7*sin(2*PI*1800*t)*exp(-60*t)+0.3*(random(0)-0.5)*exp(-120*t)':d=0.08:s=48000",
+}
+
+def fabriquer_sfx():
+    os.makedirs(os.path.join(PUBLIC, "sfx"), exist_ok=True)
+    for nom, f in SFX.items():
+        out = os.path.join(PUBLIC, "sfx", f"{nom}.wav")
+        if not os.path.exists(out):
+            run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f, "-ac", "2", "-ar", "48000", out])
+
+def fabriquer_musique_test(duree, out):
+    """Nappe d'ambiance minimaliste (accords doux) pour tester le ducking."""
+    accords = [(220.0, 277.18, 329.63), (196.0, 246.94, 293.66), (174.61, 220.0, 261.63), (196.0, 246.94, 311.13)]
+    parts = []
+    for i, (a, b, c) in enumerate(accords):
+        st = i * 2.5
+        env = f"(gte(mod(t,10),{st})*lt(mod(t,10),{st + 2.5}))*sin(PI*(mod(t,10)-{st})/2.5)"
+        parts.append(f"{env}*(sin(2*PI*{a}*t)+0.7*sin(2*PI*{b}*t)+0.6*sin(2*PI*{c}*t)+0.3*sin(2*PI*{a/2}*t))")
+    expr = "0.12*(" + "+".join(parts) + ")"
+    run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"aevalsrc='{expr}':d={duree:.2f}:s=48000",
+         "-af", "lowpass=f=1600,aecho=0.8:0.7:120|240:0.35|0.2", "-ac", "2", out])
+
+def lufs(path):
+    out = run(["ffmpeg", "-v", "info", "-i", path, "-vn", "-af", "ebur128", "-f", "null", "-"])
+    m = re.findall(r"I:\s+(-?[\d.]+) LUFS", out)
+    return float(m[-1]) if m else -70.0
+
+# ----------------------------------------------------------------------------- mots / sous-titres
+def norm(w):
+    w = unicodedata.normalize("NFC", w).replace("\u2019", "'").lower()
+    return re.sub(r"[^\w'\-]", "", w).strip("-'")
+
+def corriger(texte, charte):
+    ponct = re.match(r"^(.*?)([.,;:!?…]*)$", texte)
+    coeur, fin = ponct.group(1), ponct.group(2)
+    n = norm(coeur)
+    for bon, mauvais in charte.get("mots_a_corriger", {}).items():
+        cands = [norm(m) for m in mauvais] + [norm(bon)]
+        if n in cands or difflib.SequenceMatcher(None, n, norm(bon)).ratio() >= 0.7:
+            return bon + fin
+    return texte
+
+def grouper(mots, max_mots=4, max_car=22):
+    groupes, cur = [], []
+    def fermer():
+        if cur:
+            groupes.append({"debut": mots[cur[0]]["debut"], "fin": mots[cur[-1]]["fin"], "mots": list(cur),
+                            "mode": "fort" if any(mots[i]["cle"] for i in cur) else "normal"})
+            cur.clear()
+    for i, m in enumerate(mots):
+        if cur:
+            prev = mots[cur[-1]]
+            long = sum(len(mots[k]["texte"]) + 1 for k in cur) + len(m["texte"])
+            if (m["debut"] - prev["fin"] > 0.35 or len(cur) >= max_mots or long > max_car
+                    or re.search(r"[.!?…]$", prev["texte"])):
+                fermer()
+        cur.append(i)
+        if m["cle"]: fermer()          # un mot-cle termine son groupe (mise en page en escalier)
+    fermer()
+    return groupes
+
+# ----------------------------------------------------------------------------- sons par animation
+def sons_des_effets(effets):
+    S = []
+    add = lambda f, t, v: S.append({"fichier": f"sfx/{f}.wav", "debut": round(max(0, t), 3), "volume": v})
+    for e in effets:
+        ty = e["type"]
+        if ty == "accroche": add("montee", e["debut"], 0.22); add("tic", e["debut"] + 0.35, 0.12)
+        elif ty == "titre": add("whoosh", e["debut"] - 0.12, 0.22); add("impact", e["debut"] + 0.28, 0.28)
+        elif ty == "icone": add("pop", e["debut"], 0.3); add("scintillement", e["debut"] + 0.08, 0.14)
+        elif ty == "compteur": add("montee", e["debut"], 0.14); add("impact", e["debut"] + e.get("duree_defilement", 0.9), 0.22)
+        elif ty == "carte":
+            add("whoosh", e["debut"], 0.2)
+            a = e.get("animation"); t0 = e["debut"] + 0.25
+            if a == "chat_ia":
+                q = e.get("message", "Comment tripler mes ventes ?")
+                add("pop", t0 + 0.35 + len(q) * e.get("vitesse_frappe", 0.04) + 0.15 + e.get("attente", 0.7), 0.25)
+            elif a == "checklist":
+                for i, _ in enumerate(e.get("items", ["a", "b", "c"])): add("tic", t0 + 0.15 + i * e.get("intervalle", 0.45) + 0.3, 0.25)
+            elif a == "entonnoir":
+                for i, _ in enumerate(e.get("etapes", [1, 2, 3])): add("pop", t0 + 0.12 + i * 0.18, 0.16)
+            elif a == "gros_chiffre": add("impact", t0 + e.get("duree_defilement", 0.9), 0.22)
+        elif ty == "zoom": add("whoosh_doux", e["debut"] - 0.05, 0.2)
+        elif ty == "transition":
+            if e.get("style") == "panoramique": add("whoosh", e["temps"] - 0.25, 0.25)
+            else: add("scintillement", e["temps"] - 0.3, 0.12); add("whoosh_doux", e["temps"] - 0.3, 0.12)
+        elif ty == "fin": add("impact", e["debut"] + 0.2, 0.18); add("scintillement", e["debut"] + 0.45, 0.12)
+    return S
+
+# ----------------------------------------------------------------------------- apercus a verifier
+def apercus(effets):
+    A = []
+    for k, e in enumerate(effets):
+        ty = e["type"]; d = e.get("debut", e.get("temps", 0)); f = e.get("fin", d + 0.6)
+        nom = f"{k + 1:02d}-{ty}" + (f"-{e['animation']}" if ty == "carte" else "") + (f"-{e['style']}" if ty == "transition" else "")
+        if ty == "accroche": pts = [d + 0.25, min(f - 0.1, d + 0.35 + len(e.get("titre", "")) * e.get("vitesse", 0.045) * 0.5), f - 0.15]
+        elif ty == "transition": pts = [e["temps"] - 0.08, e["temps"]]
+        elif ty == "titre": pts = [d + 0.15, d + 0.7]
+        elif ty == "icone": pts = [d + 0.12, d + 0.35]
+        elif ty == "compteur": pts = [d + 0.35, d + e.get("duree_defilement", 0.9) + 0.15]
+        elif ty == "carte": pts = [d + 0.6, (d + f) / 2 + 0.3, f - 0.1]
+        elif ty == "zoom": pts = [d + 0.15, (d + f) / 2]
+        elif ty == "fin": pts = [d + 0.3, d + 1.0]
+        else: pts = [(d + f) / 2]
+        for j, t in enumerate(pts): A.append({"nom": f"{nom}-{j + 1}", "temps": round(t, 3)})
+    return A
+
+# ----------------------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("effets"); ap.add_argument("--video", action="store_true")
+    ap.add_argument("--sortie"); args = ap.parse_args()
+    ch = json.load(open(CHARTE)); fx = json.load(open(args.effets))
+    base = os.path.dirname(os.path.abspath(args.effets))
+    chemin = lambda p: p if os.path.isabs(p) else os.path.join(base, p)
+
+    fabriquer_sfx()
+    os.makedirs(os.path.join(PUBLIC, "media"), exist_ok=True)
+    src = chemin(fx["video"]); nomv = "media/" + os.path.basename(src)
+    shutil.copy(src, os.path.join(PUBLIC, nomv))
+    pr = json.loads(run(["ffprobe", "-v", "error", "-show_format", "-of", "json", src]))
+    duree_video = float(pr["format"]["duration"])
+
+    # transcription (Scribe) : fichier fourni, sinon on la fait avec l'outil de derush
+    tr_path = chemin(fx["transcription"]) if fx.get("transcription") else None
+    if tr_path and os.path.exists(tr_path):
+        tr = json.load(open(tr_path))
+    else:
+        sys.path.insert(0, os.path.join(RACINE, "derush")); import derush
+        tr = derush.scribe(src, os.path.splitext(src)[0] + "_scribe.json")
+    cles = {norm(k) for k in fx.get("mots_cles", [])}
+    mots = []
+    for w in tr["words"]:
+        if w.get("type") != "word" or w["start"] >= fx.get("duree", 1e9): continue
+        txt = corriger(w["text"].strip(), ch)
+        mots.append({"texte": txt, "debut": round(w["start"], 3), "fin": round(w["end"], 3), "cle": norm(txt) in cles})
+    groupes = grouper(mots)
+
+    effets = fx["effets"]
+    for e in effets:   # les animations des cartes doivent tenir dans la duree de la carte
+        if e["type"] == "carte":
+            dispo = e["fin"] - e["debut"] - 0.25 - 0.35
+            if e.get("animation") == "chat_ia":
+                q = e.get("message", "Comment tripler mes ventes ?"); v = e.get("vitesse_frappe", 0.04); att = e.get("attente", 0.7)
+                besoin = 0.35 + len(q) * v + 0.15 + att + 0.9      # +0.9 s pour lire la reponse
+                if besoin > dispo:
+                    f = max(0.35, (dispo - 0.35 - 0.15 - 0.9) / (len(q) * v + att))
+                    e["vitesse_frappe"] = round(v * f, 4); e["attente"] = round(att * f, 3)
+                    print(f"  chat_ia : frappe acceleree x{1/f:.2f} pour tenir dans la carte")
+            if e.get("animation") == "checklist":
+                n = len(e.get("items", [1, 2, 3])); iv = e.get("intervalle", 0.45)
+                if 0.15 + n * iv + 0.6 > dispo: e["intervalle"] = round(max(0.2, (dispo - 0.75) / n), 3)
+    fin = next((e for e in effets if e["type"] == "fin"), None)
+    duree = fx.get("duree") or duree_video
+    if fin: duree = max(duree, fin["debut"] + fin.get("duree", 1.8)); fin["fin"] = duree
+
+    # theme depuis la charte
+    st = ch["sous_titres"]; om = st["ombre"]; coul = ch["couleurs"]
+    rgba = f"rgba(0,0,0,{om['opacite']})"
+    accent = coul.get("accent_video", coul.get("orange", "#FFFFFF"))
+    theme = {"texte": coul.get("couleur_texte_video", "#FFFFFF"), "accent": accent, "noir": coul["noir"],
+             "lumiere": coul.get("lumiere_video", accent if accent.upper() != "#FFFFFF" else "#FFE6CF"),
+             "opaciteAutres": 0.72 if accent.upper() == "#FFFFFF" else 1.0,
+             "ombre": f"{om['decalage_x_px']}px {om['decalage_y_px']}px {om['flou_px']}px {rgba}",
+             "police": {"normal": "Figtree Medium", "titre": "Figtree ExtraBold"},
+             "tailles": {"normal": st["mode_normal"]["taille_px"], "petit": st["mode_mot_fort"]["petits_mots"]["taille_px"],
+                         "fort": st["mode_mot_fort"]["mot_fort"]["taille_px"], "titre": ch["titres_et_chiffres"]["taille_titre_px"]},
+             "ySousTitres": st["position"]["hauteur_px"]}
+    polices = [{"famille": "Figtree Medium", "fichier": "polices/Figtree-Medium.ttf", "graisse": "400"},
+               {"famille": "Figtree Regular", "fichier": "polices/Figtree-Regular.ttf", "graisse": "400"},
+               {"famille": "Figtree ExtraBold", "fichier": "polices/Figtree-ExtraBold.ttf", "graisse": "400"},
+               {"famille": "Figtree Black", "fichier": "polices/Figtree-Black.ttf", "graisse": "400"}]
+
+    # musique facultative : 20 dB sous la voix pendant la parole, remonte un peu dans les silences
+    musique = None
+    if fx.get("musique"):
+        mp = os.path.join(PUBLIC, "media", "musique.wav")
+        if fx["musique"] == "test": fabriquer_musique_test(duree + 1, mp)
+        else: run(["ffmpeg", "-v", "error", "-y", "-i", chemin(fx["musique"]), "-ac", "2", "-ar", "48000", mp])
+        voix, mus = lufs(src), lufs(mp)
+        g_parole = (voix - 20) - mus
+        g_pause = g_parole + fx.get("musique_remontee_db", 6)
+        n = int(math.ceil(duree * FPS)) + 1
+        parle = np.zeros(n)
+        for m in mots:
+            parle[max(0, int((m["debut"] - 0.15) * FPS)): int((m["fin"] + 0.25) * FPS) + 1] = 1
+        cible = np.where(parle > 0, g_parole, g_pause)
+        lisse = np.copy(cible)
+        for i in range(1, n):  # rampe max 2 dB / image (descente rapide, remontee douce)
+            d = cible[i] - lisse[i - 1]
+            lisse[i] = lisse[i - 1] + (max(d, -3.0) if d < 0 else min(d, 0.6))
+        vol = 10 ** (lisse / 20)
+        if fin: vol[int(fin["debut"] * FPS):] *= np.linspace(1, 0, n - int(fin["debut"] * FPS)) ** 2
+        musique = {"fichier": "media/musique.wav", "volumes": [round(float(v), 5) for v in vol],
+                   "info": {"voix_lufs": voix, "musique_lufs": mus, "gain_parole_db": round(g_parole, 1)}}
+
+    props = {"fps": FPS, "duree": round(duree, 3), "largeur": 1080, "hauteur": 1920, "video": nomv, "dureeVideo": duree_video,
+             "theme": theme, "polices": polices, "mots": mots, "groupes": groupes, "effets": effets,
+             "coupes": fx.get("coupes", []), "chapitres": fx.get("chapitres", []), "sons": sons_des_effets(effets),
+             "musique": musique, "apercus": apercus(effets),
+             "ambiance": {"grain": fx.get("grain", 0.07), "vignette": fx.get("vignette", 0.35),
+                          "etalonnage": fx.get("etalonnage", "contrast(1.07) saturate(0.9) brightness(1.02) sepia(0.06)")}}
+    travail = os.path.join(base, "rendu"); os.makedirs(travail, exist_ok=True)
+    pp = os.path.join(travail, "props.json"); json.dump(props, open(pp, "w"), ensure_ascii=False)
+
+    if not args.video:
+        out = os.path.join(travail, "apercus")
+        shutil.rmtree(out, ignore_errors=True)
+        lancer(["node", os.path.join(ICI, "rendu.mjs"), pp, "images", out])
+        print(f"\nImages d'apercu : {out}  ({len(props['apercus'])} images) -> a verifier avant le rendu complet")
+        return
+    brut = os.path.join(travail, "video_brute.mp4")
+    lancer(["node", os.path.join(ICI, "rendu.mjs"), pp, "video", brut])
+    sortie = args.sortie or os.path.join(base, "video_finale.mp4")
+    # volume final : -14 LUFS (2 passes), pic -1 dBTP
+    m = run(["ffmpeg", "-v", "info", "-i", brut, "-af", "loudnorm=I=-14:TP=-1:LRA=11:print_format=json", "-f", "null", "-"])
+    j = json.loads(m[m.rfind("{"): m.rfind("}") + 1])
+    run(["ffmpeg", "-v", "error", "-y", "-i", brut, "-c:v", "copy", "-af",
+         f"loudnorm=I=-14:TP=-1:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}"
+         f":measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", sortie])
+    print(f"\nVideo finale : {sortie}  (volume mesure : {lufs(sortie):.1f} LUFS)")
+
+def lancer(cmd):
+    p = subprocess.run(cmd, cwd=ICI, text=True, capture_output=True)
+    print(p.stdout[-4000:])
+    if p.returncode:
+        err = p.stderr[-4000:]
+        if "Target closed" in err or "icudtl.dat" in err:
+            print("\n!!! Le navigateur de rendu a plante au demarrage (Target closed / icudtl.dat).\n"
+                  "    Relancer avec MODE_CHROME=chrome-for-testing, et si cela echoue encore,\n"
+                  "    le rendu doit etre lance en dehors de l'environnement isole (autorisation requise).")
+        raise SystemExit(err)
+
+if __name__ == "__main__":
+    main()

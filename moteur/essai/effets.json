@@ -1,0 +1,25 @@
+{
+  "video": "face_camera_essai.mp4",
+  "transcription": "transcription.json",
+  "duree": 10.92,
+  "musique": "test",
+  "mots_cles": ["LOCALISY", "triplé", "ventes"],
+  "coupes": [2.15, 4.3, 8.1],
+  "chapitres": [
+    {"debut": 0, "titre": "Accroche"},
+    {"debut": 2.15, "titre": "La méthode"},
+    {"debut": 8.0, "titre": "Le résultat"}
+  ],
+  "effets": [
+    {"type": "accroche", "debut": 0.0, "fin": 2.15, "surtitre": "Témoignage client", "titre": "Ses ventes ont triplé"},
+    {"type": "transition", "style": "lumiere", "temps": 2.15},
+    {"type": "zoom", "debut": 3.0, "fin": 4.2, "echelle": 1.18},
+    {"type": "icone", "debut": 4.3, "fin": 5.5, "icone": "croissance", "x": 0.5, "y": 0.3},
+    {"type": "transition", "style": "panoramique", "temps": 5.55},
+    {"type": "carte", "debut": 5.6, "fin": 8.0, "animation": "chat_ia",
+     "message": "Comment tripler mes ventes ?", "reponse": "Avec une stratégie claire et du contenu régulier."},
+    {"type": "titre", "debut": 8.05, "fin": 9.3, "texte": "Une stratégie vraiment simple."},
+    {"type": "compteur", "debut": 9.35, "fin": 10.9, "valeur": 300, "prefixe": "+", "suffixe": " %", "label": "de ventes", "y": 0.3},
+    {"type": "fin", "debut": 10.92, "duree": 1.8, "nom": "Delphine Gaspard", "sous_titre": "LOCALISY"}
+  ]
+}

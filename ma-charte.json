@@ -1,0 +1,198 @@
+{
+  "marque": "LOCALISY",
+  "version": "1.0",
+  "date": "2026-11-30",
+  "famille_de_style": "Premium",
+  "video_de_reference": "VIDEO_07_TIKTOK_A_RINGARDISE_INSTA (style de sous-titres a reproduire a l'identique)",
+  "plateformes": {
+    "prioritaire": "Instagram",
+    "autres": [
+      "TikTok",
+      "Facebook",
+      "LinkedIn"
+    ],
+    "format": {
+      "largeur": 1080,
+      "hauteur": 1920,
+      "ratio": "9:16",
+      "images_par_seconde": "identique a la source (25 ou 30)"
+    },
+    "zones_a_eviter_px": {
+      "haut": 220,
+      "bas": 420,
+      "droite": 140,
+      "note": "boutons et legendes Instagram / TikTok"
+    }
+  },
+  "couleurs": {
+    "noir": "#000000",
+    "blanc": "#FFFFFF",
+    "orange": "#FF4D00",
+    "regle_orange": "AUCUN orange dans la video (ni sous-titres, ni titres, ni chiffres, ni intro/fin). Orange reserve aux supports hors video.",
+    "couleur_texte_video": "#FFFFFF",
+    "couleur_ombre": "#000000",
+    "accent_video": "#FFFFFF",
+    "accent_video_note": "Couleur du mot actif, du curseur et des traits dans la video. Mettre \"#FF4D00\" pour activer l'orange (contraire a la regle actuelle)."
+  },
+  "polices": {
+    "dossier": "polices/",
+    "licence": "SIL Open Font License (usage commercial autorise)",
+    "fichiers": [
+      {
+        "fichier": "Figtree-Regular.ttf",
+        "nom_interne_famille": "Figtree",
+        "nom_complet": "Figtree Regular",
+        "postscript": "Figtree-Regular",
+        "usage": "petits mots du mode mot fort"
+      },
+      {
+        "fichier": "Figtree-Medium.ttf",
+        "nom_interne_famille": "Figtree Medium",
+        "nom_complet": "Figtree Medium",
+        "postscript": "Figtree-Medium",
+        "usage": "sous-titres mode normal"
+      },
+      {
+        "fichier": "Figtree-SemiBold.ttf",
+        "nom_interne_famille": "Figtree SemiBold",
+        "nom_complet": "Figtree SemiBold",
+        "postscript": "Figtree-SemiBold",
+        "usage": "textes secondaires"
+      },
+      {
+        "fichier": "Figtree-Bold.ttf",
+        "nom_interne_famille": "Figtree",
+        "nom_complet": "Figtree Bold",
+        "postscript": "Figtree-Bold",
+        "usage": "chiffres"
+      },
+      {
+        "fichier": "Figtree-ExtraBold.ttf",
+        "nom_interne_famille": "Figtree ExtraBold",
+        "nom_complet": "Figtree ExtraBold",
+        "postscript": "Figtree-ExtraBold",
+        "usage": "mot fort et grands titres"
+      },
+      {
+        "fichier": "Figtree-Black.ttf",
+        "nom_interne_famille": "Figtree Black",
+        "nom_complet": "Figtree Black",
+        "postscript": "Figtree-Black",
+        "usage": "tres grands chiffres si besoin"
+      }
+    ]
+  },
+  "sous_titres": {
+    "reference": "copie exacte de la video d'exemple",
+    "couleur": "#FFFFFF (100% blanc, jamais d'orange)",
+    "ombre": {
+      "couleur": "#000000",
+      "opacite": 0.9,
+      "decalage_x_px": 3,
+      "decalage_y_px": 7,
+      "flou_px": 8
+    },
+    "contour": "aucun",
+    "position": {
+      "ancrage": "centre horizontal",
+      "hauteur_px": 1010,
+      "description": "juste sous le milieu de l'ecran, au niveau de la poitrine"
+    },
+    "apparition": "mot par mot, au moment ou il est prononce, apparition franche sans rebond",
+    "mode_normal": {
+      "police": "Figtree Medium",
+      "taille_px": 78,
+      "mots_par_groupe": "2 a 4",
+      "lignes": 1
+    },
+    "mode_mot_fort": {
+      "quand": "mots importants (resultat, chiffre, nom de marque, mot choc) - environ 1 phrase sur 4",
+      "petits_mots": {
+        "police": "Figtree",
+        "graisse": "Regular",
+        "taille_px": 60
+      },
+      "mot_fort": {
+        "police": "Figtree ExtraBold",
+        "taille_px": 140
+      },
+      "disposition": "petits mots au-dessus a gauche, mot fort en dessous decale vers la droite (escalier), jusqu'a 2 niveaux empiles"
+    }
+  },
+  "titres_et_chiffres": {
+    "style": "texte pur typographique, sans cadre ni carte",
+    "police": "Figtree ExtraBold",
+    "taille_titre_px": 120,
+    "couleur": "#FFFFFF",
+    "ombre": "identique aux sous-titres",
+    "chiffres": "effet compteur qui defile jusqu'a la valeur finale (0,6 a 1 s)"
+  },
+  "visuels": {
+    "captures_ecran": "dans un iPhone ou un ecran d'ordinateur qui entre en glissant et pivote legerement ; intervenant flou derriere",
+    "produits": "detoures au centre, ombre portee legere, lente rotation ou zoom",
+    "lieux": "plein ecran avec zoom lent (Ken Burns, 100% -> 108%)"
+  },
+  "rythme_de_coupe": {
+    "style": "dynamique maitrise",
+    "accroche_0_3s": "tres rapide, environ 1 plan par seconde",
+    "ensuite": "1 plan toutes les 2 a 3 secondes",
+    "silences": "tous coupes : pause max 0,35 s ; seuil de silence CALIBRE automatiquement sur chaque fichier (outil derush)",
+    "hesitations": "couper les euh, bah, hum",
+    "punch_in": "zoom sec a 110% sur les phrases cles",
+    "inserts_visuels": "frequents (captures, chiffres) pour relancer l'attention",
+    "variante_linkedin": "meme montage mais plans de 3 a 5 s, moins de punch-in"
+  },
+  "transitions": {
+    "coupes_seches_pourcentage": 80,
+    "flou_de_vitesse_whip": {
+      "duree_s": 0.2,
+      "quand": "passage intervenant <-> visuel, 3 a 5 fois par video"
+    },
+    "glitch": {
+      "intensite": "legere",
+      "quand": "chiffres qui changent, mots du type has been / ringardise"
+    }
+  },
+  "son": {
+    "volume_final_lufs": -14,
+    "true_peak_dbtp": -1,
+    "voix": "debruitee, egalisee, compressee legerement",
+    "musique": {
+      "style": "instrumental minimal moderne (piano electro, lo-fi corporate, tech chic)",
+      "niveau_sous_la_voix_db": -20,
+      "ducking": true,
+      "droits": "libre de droits usage commercial ou fournie par le client"
+    },
+    "bruitages": {
+      "nombre_par_video": "5 a 10",
+      "types": [
+        "whoosh doux sur les flous de vitesse",
+        "pop/tic a l'apparition d'un chiffre ou d'un iPhone",
+        "glitch sonore leger avec l'effet glitch"
+      ]
+    }
+  },
+  "debut_et_fin": {
+    "habillage": "aucun",
+    "debut": "commencer directement sur la phrase la plus forte",
+    "logo_pendant_la_video": false,
+    "ecran_de_fin": false
+  },
+  "mots_a_corriger": {
+    "LOCALISY": [
+      "Localisy",
+      "localisy",
+      "Localisie",
+      "Localizy",
+      "Locali-sy",
+      "Local is y",
+      "Localiser",
+      "Localisé",
+      "Locally sy",
+      "Lokalisy",
+      "Localazy",
+      "Locallisy"
+    ]
+  },
+  "mots_a_corriger_note": "Toujours ecrire LOCALISY en majuscules. Attention : ne remplacer 'localiser' / 'localise' que si le contexte parle de l'agence."
+}

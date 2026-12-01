@@ -1,0 +1,11 @@
+{
+  "video": "face_camera_essai.mp4", "transcription": "transcription.json", "duree": 10.92,
+  "mots_cles": ["LOCALISY", "triplé", "ventes"],
+  "chapitres": [{"debut": 0, "titre": "Démo des cartes"}],
+  "effets": [
+    {"type": "carte", "debut": 0.5, "fin": 3.5, "animation": "entonnoir",
+     "etapes": [{"label": "visiteurs", "valeur": "12 000"}, {"label": "prospects", "valeur": "1 400"}, {"label": "clients", "valeur": "210"}]},
+    {"type": "carte", "debut": 4.0, "fin": 6.5, "animation": "gros_chiffre", "valeur": 210, "label": "nouveaux clients"},
+    {"type": "carte", "debut": 7.0, "fin": 10.5, "animation": "checklist", "items": ["Audit de la marque", "Stratégie de contenu", "Publication régulière"]}
+  ]
+}
