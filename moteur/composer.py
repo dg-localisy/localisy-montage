@@ -128,6 +128,19 @@ def sons_des_effets(effets):
             if e.get("style") == "panoramique": add("whoosh", e["temps"] - 0.25, 0.25)
             else: add("scintillement", e["temps"] - 0.3, 0.12); add("whoosh_doux", e["temps"] - 0.3, 0.12)
         elif ty == "fin": add("impact", e["debut"] + 0.2, 0.18); add("scintillement", e["debut"] + 0.45, 0.12)
+        elif ty == "etiquettes":
+            for i, it in enumerate(e.get("items", [])):
+                add("pop", e["debut"] + it.get("apparition", i * 0.15), 0.3)
+                if "barre" in it: add("tic", e["debut"] + it["barre"], 0.3)
+        elif ty == "badge": add("pop", e["debut"], 0.25)
+        elif ty == "teinte": add("whoosh", e["debut"] - 0.1, 0.25)
+        elif ty == "courbe": add("montee", e["debut"], 0.2)
+        elif ty == "barres":
+            for i, it in enumerate(e.get("items", [])): add("montee", e["debut"] + it.get("apparition", 0.15 + i * 0.35), 0.2)
+        elif ty == "calendrier":
+            for i, _ in enumerate(e.get("pages", [1])): add("pop", e["debut"] + i * e.get("intervalle", 0.6), 0.25)
+        elif ty == "coches":
+            for i, it in enumerate(e.get("items", [])): add("tic", it.get("temps", e["debut"] + i * 0.5), 0.3)
         if isinstance(e.get("son"), str):
             S[n0:] = [x for x in S[n0:] if x["fichier"] == f"sfx/{e['son']}.wav"]
         if "volume_son" in e:
@@ -148,6 +161,8 @@ def apercus(effets):
         elif ty == "carte": pts = [d + 0.6, (d + f) / 2 + 0.3, f - 0.1]
         elif ty == "zoom": pts = [d + 0.15, (d + f) / 2]
         elif ty == "fin": pts = [d + 0.3, d + 1.0]
+        elif ty in ("etiquettes", "coches", "barres", "courbe", "calendrier", "badge", "teinte"): pts = [d + 0.35, (d + f) / 2, f - 0.12]
+        elif ty == "assombrir": pts = [d + 0.4]
         else: pts = [(d + f) / 2]
         for j, t in enumerate(pts): A.append({"nom": f"{nom}-{j + 1}", "temps": round(t, 3)})
     return A
@@ -174,13 +189,23 @@ def main():
     else:
         sys.path.insert(0, os.path.join(RACINE, "derush")); import derush
         tr = derush.scribe(src, os.path.splitext(src)[0] + "_scribe.json")
-    cles = {norm(k) for k in fx.get("mots_cles", [])}
+    couls = ch.get("couleurs", {})
+    teinte_de = lambda c: couls.get(c, c) if c else None
+    mc = fx.get("mots_cles", [])
+    cles = {norm(k): v for k, v in mc.items()} if isinstance(mc, dict) else {norm(k): None for k in mc}
+    inline = {norm(k): v for k, v in fx.get("mots_couleur", {}).items()}
     mots = []
     for w in tr["words"]:
         if w.get("type") != "word" or w["start"] >= fx.get("duree", 1e9): continue
         txt = corriger(w["text"].strip(), ch)
-        mots.append({"texte": txt, "debut": round(w["start"], 3), "fin": round(w["end"], 3), "cle": norm(txt) in cles})
-    groupes = grouper(mots)
+        n = norm(txt)
+        m = {"texte": txt, "debut": round(w["start"], 3), "fin": round(w["end"], 3), "cle": n in cles}
+        c = teinte_de(cles.get(n)) if n in cles else teinte_de(inline.get(n))
+        if c: m["couleur"] = c
+        mots.append(m)
+    v2 = "jaune" in couls
+    mpg = re.findall(r"\d+", str(ch["sous_titres"]["mode_normal"].get("mots_par_groupe", "2 a 4")))
+    groupes = grouper(mots, max_mots=int(mpg[-1]) if mpg else 4)
 
     effets = fx["effets"]
     for e in effets:   # les animations des cartes doivent tenir dans la duree de la carte
@@ -206,13 +231,16 @@ def main():
     accent = coul.get("accent_video", coul.get("orange", "#FFFFFF"))
     theme = {"texte": coul.get("couleur_texte_video", "#FFFFFF"), "accent": accent, "noir": coul["noir"],
              "lumiere": coul.get("lumiere_video", accent if accent.upper() != "#FFFFFF" else "#FFE6CF"),
-             "opaciteAutres": 0.72 if accent.upper() == "#FFFFFF" else 1.0,
+             "opaciteAutres": 1.0 if v2 else (0.72 if accent.upper() == "#FFFFFF" else 1.0),
+             "jaune": couls.get("jaune", "#F8D000"), "rouge": couls.get("rouge", "#E8202A"), "rougeFonce": couls.get("rouge_fonce_teinte", "#6E0010"),
+             "dispositionFort": "empile" if "EMPILE" in str(st["mode_mot_fort"].get("disposition", "")).upper() else "escalier",
              "ombre": f"{om['decalage_x_px']}px {om['decalage_y_px']}px {om['flou_px']}px {rgba}",
-             "police": {"normal": "Figtree Medium", "titre": "Figtree ExtraBold"},
+             "police": {"normal": st["mode_normal"].get("police", "Figtree Medium"), "titre": "Figtree ExtraBold", "black": "Figtree Black"},
              "tailles": {"normal": st["mode_normal"]["taille_px"], "petit": st["mode_mot_fort"]["petits_mots"]["taille_px"],
                          "fort": st["mode_mot_fort"]["mot_fort"]["taille_px"], "titre": ch["titres_et_chiffres"]["taille_titre_px"]},
              "ySousTitres": st["position"]["hauteur_px"]}
     polices = [{"famille": "Figtree Medium", "fichier": "polices/Figtree-Medium.ttf", "graisse": "400"},
+               {"famille": "Figtree SemiBold", "fichier": "polices/Figtree-SemiBold.ttf", "graisse": "400"},
                {"famille": "Figtree Regular", "fichier": "polices/Figtree-Regular.ttf", "graisse": "400"},
                {"famille": "Figtree ExtraBold", "fichier": "polices/Figtree-ExtraBold.ttf", "graisse": "400"},
                {"famille": "Figtree Black", "fichier": "polices/Figtree-Black.ttf", "graisse": "400"}]
@@ -224,7 +252,8 @@ def main():
         if fx["musique"] == "test": fabriquer_musique_test(duree + 1, mp)
         else: run(["ffmpeg", "-v", "error", "-y", "-i", chemin(fx["musique"]), "-ac", "2", "-ar", "48000", mp])
         voix, mus = lufs(src), lufs(mp)
-        g_parole = (voix - 20) - mus
+        sous = abs(ch.get("son", {}).get("musique", {}).get("niveau_sous_la_voix_db", -20))
+        g_parole = (voix - sous) - mus
         g_pause = g_parole + fx.get("musique_remontee_db", 6)
         n = int(math.ceil(duree * FPS)) + 1
         parle = np.zeros(n)

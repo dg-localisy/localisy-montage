@@ -6,7 +6,7 @@ import {clamp, easeIn, easeInOut, easeOut, formatNombre, inOut, interp, lerp, re
 const W = 1080;
 
 /* ============================== SOUS-TITRES ============================== */
-export type Mot = {texte: string; debut: number; fin: number; cle: boolean};
+export type Mot = {texte: string; debut: number; fin: number; cle: boolean; couleur?: string};
 export type Groupe = {debut: number; fin: number; mots: number[]; mode: 'normal' | 'fort'};
 
 export const SousTitres: React.FC<{t: number; mots: Mot[]; groupes: Groupe[]; th: Theme; echelle: number; y: number}> =
@@ -22,7 +22,7 @@ export const SousTitres: React.FC<{t: number; mots: Mot[]; groupes: Groupe[]; th
     return (
       <span key={i} style={{
         display: 'inline-block', marginRight: taille * 0.26, opacity: vis * (actif ? 1 : th.opaciteAutres),
-        color: actif ? th.accent : th.texte, transform: `scale(${lerp(0.9, 1, easeOut(vis))})`,
+        color: m.couleur ?? (actif ? th.accent : th.texte), transform: `scale(${lerp(0.9, 1, easeOut(vis))})`,
         fontFamily: police, fontSize: taille, transformOrigin: '50% 80%',
       }}>{m.texte}</span>
     );
@@ -41,6 +41,28 @@ export const SousTitres: React.FC<{t: number; mots: Mot[]; groupes: Groupe[]; th
   // mode "mot fort" : petits mots au-dessus, mot-cle en police de titre, decale en escalier
   const petits = g.mots.filter((i) => !mots[i].cle);
   const cles = g.mots.filter((i) => mots[i].cle);
+  if (th.dispositionFort === 'empile') {
+    // charte v2 : petits mots en MAJUSCULES au-dessus, mot fort tres grand, colore, centre
+    const vis = (i: number) => clamp((t - (mots[i].debut - 0.03)) / 0.07);
+    return (
+      <div style={base}>
+        <div style={{position: 'absolute', top: y - th.tailles.fort * 0.75, width: W, textAlign: 'center', textTransform: 'uppercase'}}>
+          <div style={{whiteSpace: 'nowrap', fontFamily: th.police.titre, fontSize: th.tailles.petit, color: th.texte, letterSpacing: 1}}>
+            {petits.map((i) => <span key={i} style={{opacity: vis(i), marginRight: '0.28em'}}>{mots[i].texte}</span>)}
+          </div>
+          <div style={{whiteSpace: 'nowrap', fontFamily: th.police.black ?? th.police.titre, lineHeight: 0.95, marginTop: 2,
+            // taille ajustee pour que le mot tienne dans 880 px (Figtree Black majuscule ~ 0.68 em par lettre)
+            fontSize: Math.min(th.tailles.fort, 880 / (0.68 * Math.max(1, cles.map((i) => mots[i].texte.replace(/[.,;:!?]+$/, '')).join(' ').length)))}}>
+            {cles.map((i) => {
+              const v = vis(i);
+              return <span key={i} style={{display: 'inline-block', opacity: v, color: mots[i].couleur ?? th.jaune ?? th.texte,
+                transform: `scale(${lerp(1.35, 1, easeOut(v))})`, marginRight: '0.2em'}}>{mots[i].texte.replace(/[.,;:!?]+$/, '')}</span>;
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div style={base}>
       <div style={{position: 'absolute', top: y - th.tailles.fort * 0.95, left: 170, width: 820}}>
@@ -153,7 +175,7 @@ export const Compteur: React.FC<{t: number; e: any; th: Theme; dans?: boolean}> 
   const texte = <>{e.prefixe ?? ''}{formatNombre(v, e.decimales ?? 0)}{e.suffixe ?? ''}</>;
   const styleNb: React.CSSProperties = {fontFamily: th.police.titre, fontSize: taille, lineHeight: 1, fontVariantNumeric: 'tabular-nums'};
   return (
-    <div style={{...box, opacity: k, textShadow: th.ombre, color: th.texte}}>
+    <div style={{...box, opacity: k, textShadow: th.ombre, color: e.couleur === 'jaune' ? (th.jaune ?? th.texte) : e.couleur === 'rouge' ? (th.rouge ?? th.texte) : th.texte}}>
       <div style={{position: 'relative', transform: `translateX(${gx}px) scale(${impact * lerp(0.85, 1, k)})`}}>
         <div style={styleNb}>{texte}</div>
         {g !== null && [-1, 1].map((d) => (
@@ -161,7 +183,7 @@ export const Compteur: React.FC<{t: number; e: any; th: Theme; dans?: boolean}> 
             transform: `translateX(${d * (8 + random(`gd${g}${d}`) * 14)}px)`, opacity: 0.38,
             clipPath: `inset(${Math.floor(random(`gt${g}${d}`) * 60)}% 0 ${Math.floor(random(`gb${g}${d}`) * 30)}% 0)`}}>{texte}</div>))}
       </div>
-      {e.label && <div style={{fontFamily: th.police.normal, fontSize: 54, marginTop: 6, opacity: clamp((ts - 0.3) / 0.3)}}>{e.label}</div>}
+      {e.label && <div style={{fontFamily: th.police.normal, fontSize: 54, color: th.texte, marginTop: 6, opacity: clamp((ts - 0.3) / 0.3)}}>{e.label}</div>}
     </div>
   );
 };
