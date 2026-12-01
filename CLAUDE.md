@@ -10,13 +10,13 @@ Utilisatrice débutante : expliquer simplement, en français, sans jargon. Toute
 
 Règles clés de la charte :
 - Vidéo verticale 1080×1920. Instagram d'abord, puis TikTok, Facebook, LinkedIn.
-- **Aucun orange dans la vidéo** : noir et blanc uniquement. `couleurs.accent_video` = `#FFFFFF`.
-- Police **Figtree** : Medium pour les sous-titres, Regular pour les petits mots, ExtraBold pour les mots forts et les titres. Fichiers dans `polices/`.
-- Sous-titres : copie de la vidéo d'exemple. Blancs, ombre noire floue, juste sous le milieu de l'écran (y ≈ 1010), mot par mot. Mode « mot fort » en escalier pour les mots clés.
-- Rythme : dynamique maîtrisé. Silences coupés (pause max 0,35 s), punch-in à 110 %, 80 % de coupes sèches.
-- Titres et chiffres en texte pur, sans cadre. Captures d'écran dans un iPhone qui flotte.
-- Son : musique 20 dB sous la voix, 5 à 10 bruitages discrets, **-14 LUFS**.
-- Pas d'intro avec logo, pas d'écran de fin (la charte le dit ; demander avant d'en ajouter un).
+- **Charte v2 (01/12/2026, style de Guillaume, vidéo de référence ERREURCOMMISEV2)** : texte blanc, mots positifs en **jaune #F8D000**, négatifs en **rouge #E8202A**. Toujours **aucun orange** dans la vidéo.
+- Police **Figtree** : SemiBold pour les sous-titres, ExtraBold pour les petits mots en majuscules et les étiquettes, Black pour les mots forts. Fichiers dans `polices/`.
+- Sous-titres : blancs, 1 à 3 mots, ombre noire floue, y ≈ 1010, mot par mot. Mot fort **empilé et centré**, en majuscules et coloré (`mots_cles` : `{mot: "jaune"|"rouge"}`), mot coloré dans la ligne (`mots_couleur`).
+- Rythme : une animation toutes les 1 à 2 s. Silences coupés (pause max 0,35 s), zoom sec à 110 %.
+- Étiquettes inclinées (blanches/jaunes, barrables en rouge), badge, barres, courbe néon, calendrier, coches jaunes, teinte rouge, fin en boucle (voir `moteur/MODE-EMPLOI.md`). Ne jamais cacher le visage : vérifier les aperçus.
+- Son : musique 10 dB sous la voix, environ 1 bruitage par animation (jamais plus de 6 dB au-dessus de la voix), **-14 LUFS**, pic ≤ -1 dB.
+- Pas d'intro avec logo, pas d'écran de fin ; la fin reprend l'accroche (effet boucle).
 - Toujours écrire **LOCALISY** en majuscules. Scribe l'entend souvent mal (Localazy, Localizi…) : corrections dans `mots_a_corriger`.
 - Zones à éviter pour le texte : 220 px en haut, 420 px en bas, 140 px à droite.
 

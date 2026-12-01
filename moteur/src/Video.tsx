@@ -3,6 +3,7 @@ import {AbsoluteFill, Audio, continueRender, delayRender, OffthreadVideo, random
 import {loadFont} from '@remotion/fonts';
 import {Accroche, Carte, CarteFin, Chapitres, Compteur, Grain, GrandTitre, Groupe, IconeAnim, Lumiere, Mot, SousTitres} from './Effets';
 import {clamp, easeIn, easeInOut, easeOut, inOut, lerp, Theme} from './outils';
+import {Assombrir, Badge, Barres, Calendrier, Coches, Courbe, Etiquettes, Teinte} from './Guillaume';
 
 type Props = {
   fps: number; duree: number; largeur: number; hauteur: number;
@@ -80,7 +81,7 @@ export const Video: React.FC<Props> = (p) => {
     filter: `${p.ambiance.etalonnage} blur(${(flouZoom + kt * 26).toFixed(2)}px) brightness(${lerp(1, 0.62, kt) * glb})${flouPano > 0.5 ? ' url(#pano)' : ''}`,
   };
 
-  const masquerST = actifs(p.effets, 'accroche', t).length > 0 || kt > 0.05 || (fin && t >= fin.debut);
+  const masquerST = actifs(p.effets, 'accroche', t).length > 0 || actifs(p.effets, 'coches', t).length > 0 || kt > 0.05 || (fin && t >= fin.debut);
   const yST = lerp(th.ySousTitres, 1035, kc);
 
   return (
@@ -105,12 +106,23 @@ export const Video: React.FC<Props> = (p) => {
         </AbsoluteFill>
       </AbsoluteFill>
 
+      {/* EFFETS charte v2 (sous les textes) */}
+      {actifs(p.effets, 'teinte', t).map((e, i) => <Teinte key={'te' + i} t={t} e={e} th={th} />)}
+      {p.effets.filter((e) => e.type === 'assombrir' && t >= e.debut).map((e, i) => <Assombrir key={'as' + i} t={t} e={e} />)}
+      {actifs(p.effets, 'courbe', t).map((e, i) => <Courbe key={'co' + i} t={t} e={e} th={th} />)}
+      {actifs(p.effets, 'barres', t).map((e, i) => <Barres key={'ba' + i} t={t} e={e} th={th} />)}
+
       {/* EFFETS */}
       {actifs(p.effets, 'accroche', t).map((e, i) => <Accroche key={'a' + i} t={t} e={e} th={th} />)}
       {titre && <GrandTitre t={t} e={titre} th={th} />}
       {actifs(p.effets, 'carte', t).map((e, i) => <Carte key={'c' + i} t={t} e={e} th={th} />)}
       {actifs(p.effets, 'compteur', t).map((e, i) => <Compteur key={'n' + i} t={t} e={e} th={th} />)}
       {actifs(p.effets, 'icone', t).map((e, i) => <IconeAnim key={'i' + i} t={t} e={e} th={th} />)}
+
+      {actifs(p.effets, 'etiquettes', t).map((e, i) => <Etiquettes key={'et' + i} t={t} e={e} th={th} />)}
+      {actifs(p.effets, 'calendrier', t).map((e, i) => <Calendrier key={'ca' + i} t={t} e={e} th={th} />)}
+      {actifs(p.effets, 'coches', t).map((e, i) => <Coches key={'ch' + i} t={t} e={e} th={th} />)}
+      {actifs(p.effets, 'badge', t).map((e, i) => <Badge key={'bd' + i} t={t} e={e} th={th} />)}
 
       {!masquerST && <SousTitres t={t} mots={p.mots} groupes={p.groupes} th={th} echelle={lerp(1, 0.7, kc)} y={yST} />}
 

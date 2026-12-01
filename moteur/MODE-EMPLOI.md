@@ -43,3 +43,16 @@ Les compteurs et icônes se placent à `"y": 0.66` pour ne pas cacher le visage.
 
 ## Navigateur
 Le rendu utilise le Chromium déjà installé dans l'environnement. S'il plante (« Target closed » / « icudtl.dat ») : relancer avec `MODE_CHROME=chrome-for-testing`.
+
+## Effets de la charte v2 (style de Guillaume)
+- `etiquettes` : `debut`, `fin`, `items: [{texte, x, y, rot, fond: "blanc"|"jaune", taille, apparition, barre}]` (`apparition` et `barre` en secondes après `debut` ; `barre` = trait rouge)
+- `badge` : `debut`, `fin`, `texte`, `y` (pastille blanche en haut, ex. « CAS CLIENT »)
+- `teinte` : `debut`, `fin`, `force` (rouge foncé sur l'image, visage préservé)
+- `barres` : `debut`, `fin`, `x`, `y`, `hauteur`, `items: [{label, sous_label, valeur (0 à 1), couleur, apparition}]`
+- `courbe` : `debut`, `fin`, `y`, `hauteur`, `forme` (`expo` par défaut ou `chute`), `couleur`
+- `calendrier` : `debut`, `fin`, `pages: [...]`, `x`, `y`, `rot`
+- `coches` : `debut`, `fin`, `x`, `y`, `items: [{texte, temps}]` (les sous-titres sont masqués pendant la liste)
+- `assombrir` : `debut`, `duree`, `force` (fin en boucle)
+- `compteur` : `"couleur": "jaune"`
+- Placement : la tête de l'intervenant peut être haute dans l'image ; mettre les étiquettes sur la poitrine (y ≈ 0.40 à 0.50) et toujours vérifier les aperçus.
+- Musique : `"musique": "test"` (nappe générée) ou un fichier ; niveau lu dans la charte (`son.musique.niveau_sous_la_voix_db`).

@@ -1,9 +1,9 @@
 {
   "marque": "LOCALISY",
-  "version": "1.0",
-  "date": "2026-11-30",
-  "famille_de_style": "Premium",
-  "video_de_reference": "VIDEO_07_TIKTOK_A_RINGARDISE_INSTA (style de sous-titres a reproduire a l'identique)",
+  "version": "2.0",
+  "date": "2026-12-01",
+  "famille_de_style": "Dynamique colore (style de Guillaume, video de reference ERREURCOMMISEV2)",
+  "video_de_reference": "ERREURCOMMISEV2 (montage de Guillaume, directeur de l'agence) - remplace le style noir et blanc v1",
   "plateformes": {
     "prioritaire": "Instagram",
     "autres": [
@@ -28,11 +28,14 @@
     "noir": "#000000",
     "blanc": "#FFFFFF",
     "orange": "#FF4D00",
-    "regle_orange": "AUCUN orange dans la video (ni sous-titres, ni titres, ni chiffres, ni intro/fin). Orange reserve aux supports hors video.",
+    "jaune": "#F8D000",
+    "rouge": "#E8202A",
+    "rouge_fonce_teinte": "#6E0010",
+    "regle": "Video : blanc pour le texte courant, JAUNE pour les mots positifs / resultats / solutions, ROUGE pour les mots negatifs (zero, peu, echec, insatisfaisant). Orange #FF4D00 toujours reserve aux supports hors video.",
     "couleur_texte_video": "#FFFFFF",
     "couleur_ombre": "#000000",
     "accent_video": "#FFFFFF",
-    "accent_video_note": "Couleur du mot actif, du curseur et des traits dans la video. Mettre \"#FF4D00\" pour activer l'orange (contraire a la regle actuelle)."
+    "accent_video_note": "Le mot actif n'est plus mis en valeur par une couleur : tous les mots du sous-titre sont blancs ; seuls les mots cles sont colores (jaune ou rouge)."
   },
   "polices": {
     "dossier": "polices/",
@@ -83,8 +86,8 @@
     ]
   },
   "sous_titres": {
-    "reference": "copie exacte de la video d'exemple",
-    "couleur": "#FFFFFF (100% blanc, jamais d'orange)",
+    "reference": "style de Guillaume (ERREURCOMMISEV2)",
+    "couleur": "#FFFFFF ; mots cles en jaune #F8D000 (positif) ou rouge #E8202A (negatif)",
     "ombre": {
       "couleur": "#000000",
       "opacite": 0.9,
@@ -96,46 +99,52 @@
     "position": {
       "ancrage": "centre horizontal",
       "hauteur_px": 1010,
-      "description": "juste sous le milieu de l'ecran, au niveau de la poitrine"
+      "description": "au niveau de la poitrine"
     },
-    "apparition": "mot par mot, au moment ou il est prononce, apparition franche sans rebond",
+    "apparition": "mot par mot, au moment ou il est prononce, sans attenuer les autres mots",
     "mode_normal": {
-      "police": "Figtree Medium",
-      "taille_px": 78,
-      "mots_par_groupe": "2 a 4",
-      "lignes": 1
+      "police": "Figtree SemiBold",
+      "taille_px": 74,
+      "mots_par_groupe": "1 a 3",
+      "lignes": 1,
+      "mot_colore_dans_la_ligne": "un mot cle peut etre colore (jaune/rouge) sans changer de mode"
     },
     "mode_mot_fort": {
-      "quand": "mots importants (resultat, chiffre, nom de marque, mot choc) - environ 1 phrase sur 4",
+      "quand": "resultat, chiffre, mot choc - environ 1 phrase sur 4",
+      "disposition": "EMPILE ET CENTRE (plus d'escalier) : petits mots au-dessus en majuscules, mot fort en dessous tres grand, en majuscules, colore",
       "petits_mots": {
-        "police": "Figtree",
-        "graisse": "Regular",
-        "taille_px": 60
+        "police": "Figtree ExtraBold",
+        "taille_px": 46,
+        "casse": "MAJUSCULES",
+        "couleur": "#FFFFFF"
       },
       "mot_fort": {
-        "police": "Figtree ExtraBold",
-        "taille_px": 140
-      },
-      "disposition": "petits mots au-dessus a gauche, mot fort en dessous decale vers la droite (escalier), jusqu'a 2 niveaux empiles"
+        "police": "Figtree Black",
+        "taille_px": 150,
+        "casse": "MAJUSCULES",
+        "couleur": "jaune ou rouge"
+      }
     }
   },
   "titres_et_chiffres": {
-    "style": "texte pur typographique, sans cadre ni carte",
-    "police": "Figtree ExtraBold",
-    "taille_titre_px": 120,
-    "couleur": "#FFFFFF",
-    "ombre": "identique aux sous-titres",
-    "chiffres": "effet compteur qui defile jusqu'a la valeur finale (0,6 a 1 s)"
+    "style": "etiquettes : cartes arrondies inclinees (blanches ou jaunes) avec ombre, texte Figtree ExtraBold MAJUSCULES noir ; peuvent etre barrees d'un trait rouge",
+    "police": "Figtree ExtraBold / Black",
+    "couleur": "chiffres en jaune",
+    "chiffres": "effet compteur (0,6 a 1 s)",
+    "badge": "pastille blanche en haut (ex. CAS CLIENT)",
+    "taille_titre_px": 120
   },
   "visuels": {
     "captures_ecran": "dans un iPhone ou un ecran d'ordinateur qui entre en glissant et pivote legerement ; intervenant flou derriere",
     "produits": "detoures au centre, ombre portee legere, lente rotation ou zoom",
-    "lieux": "plein ecran avec zoom lent (Ken Burns, 100% -> 108%)"
+    "lieux": "plein ecran avec zoom lent (Ken Burns, 100% -> 108%)",
+    "graphiques": "barres (jaune = positif, rouge = negatif), courbe neon jaune qui se dessine, calendrier, coches jaunes sur l'image",
+    "teinte": "teinte rouge fonce sur l'image pendant les moments forts (le visage reste lisible)"
   },
   "rythme_de_coupe": {
     "style": "dynamique maitrise",
     "accroche_0_3s": "tres rapide, environ 1 plan par seconde",
-    "ensuite": "1 plan toutes les 2 a 3 secondes",
+    "ensuite": "1 animation toutes les 1 a 2 secondes",
     "silences": "tous coupes : pause max 0,35 s ; seuil de silence CALIBRE automatiquement sur chaque fichier (outil derush)",
     "hesitations": "couper les euh, bah, hum",
     "punch_in": "zoom sec a 110% sur les phrases cles",
@@ -158,23 +167,26 @@
     "true_peak_dbtp": -1,
     "voix": "debruitee, egalisee, compressee legerement",
     "musique": {
-      "style": "instrumental minimal moderne (piano electro, lo-fi corporate, tech chic)",
-      "niveau_sous_la_voix_db": -20,
+      "style": "nappe minimale (generee par le moteur ou morceau libre de droits)",
+      "niveau_sous_la_voix_db": -10,
       "ducking": true,
       "droits": "libre de droits usage commercial ou fournie par le client"
     },
     "bruitages": {
-      "nombre_par_video": "5 a 10",
+      "nombre_par_video": "environ 1 par animation (15 a 25)",
+      "regle": "jamais plus de 6 dB au-dessus de la voix (mesure avant le rendu)",
       "types": [
-        "whoosh doux sur les flous de vitesse",
-        "pop/tic a l'apparition d'un chiffre ou d'un iPhone",
-        "glitch sonore leger avec l'effet glitch"
+        "pop a l'apparition d'une etiquette",
+        "tic pour les coches",
+        "whoosh pour les teintes et transitions",
+        "montee pour les courbes et compteurs"
       ]
     }
   },
   "debut_et_fin": {
-    "habillage": "aucun",
-    "debut": "commencer directement sur la phrase la plus forte",
+    "habillage": "aucun logo",
+    "debut": "commencer directement sur la phrase la plus forte, avec des etiquettes des la premiere seconde",
+    "fin": "assombrissement puis etiquette jaune qui reprend l'accroche (effet boucle)",
     "logo_pendant_la_video": false,
     "ecran_de_fin": false
   },

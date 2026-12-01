@@ -1,65 +1,54 @@
-# MON STYLE — LOCALISY
+# MON STYLE — LOCALISY (version 2, style de Guillaume)
 
 > À relire avant chaque montage. Les réglages précis sont dans `ma-charte.json`.
+> Vidéo de référence : `ERREURCOMMISEV2` (montage de Guillaume). Remplace le style noir et blanc de la version 1 (30/11/2026).
 
 ## En une phrase
-**Premium, dynamique et 100 % noir et blanc** : des témoignages et podcasts qui accrochent dès la première seconde, avec des sous-titres blancs élégants et des effets rares mais bien placés.
+**Dynamique, coloré et très visuel** : quelque chose de nouveau à l'écran toutes les 1 à 2 secondes, des mots clés en jaune ou en rouge, des étiquettes qui apparaissent et se font barrer.
 
 ## Pour qui, où
 - Témoignages clients et podcasts internes de l'agence **LOCALISY**.
 - Vertical 9:16 (1080×1920). **Instagram d'abord**, puis TikTok, Facebook, LinkedIn.
 
 ## Couleurs
-- **Noir et blanc uniquement dans la vidéo.**
-- **Pas d'orange du tout** : ni sous-titres, ni titres, ni chiffres, ni fin. (L'orange #ff4d00 reste dans la charte, mais hors vidéo.)
+- **Blanc** pour le texte courant.
+- **Jaune** (#F8D000) pour le positif : résultats, solutions, mots clés.
+- **Rouge** (#E8202A) pour le négatif : « zéro », « peu », « insatisfaisant », ce qu'on barre.
+- **Teinte rouge foncé** sur l'image pendant les moments forts.
+- L'orange #FF4D00 reste réservé aux supports hors vidéo.
 
 ## Police
 - **Figtree** (fichiers dans `polices/`).
-- Medium pour les sous-titres, Regular pour les petits mots, ExtraBold pour les mots forts et les titres.
+- SemiBold pour les sous-titres, ExtraBold pour les petits mots en majuscules et les étiquettes, Black pour les très grands mots.
 
-## Sous-titres : copie exacte de la vidéo d'exemple
-- **Blancs**, avec une **ombre noire floue** légèrement décalée vers le bas. Pas de contour, pas de couleur.
-- Placés **juste sous le milieu de l'écran**, au niveau de la poitrine.
-- Les mots **apparaissent un par un**, quand ils sont prononcés.
-- **Mode normal** : 2 à 4 mots sur une ligne.
-- **Mode mot fort** (environ 1 phrase sur 4) : petits mots fins en haut à gauche, puis **le mot important très grand et en gras**, décalé vers la droite, en escalier.
-- Toujours écrire **LOCALISY** en majuscules (la transcription automatique se trompe souvent).
+## Sous-titres
+- **Blancs**, ombre noire floue, au niveau de la poitrine, **1 à 3 mots**, mot par mot.
+- Un mot clé peut être coloré directement dans la ligne (jaune ou rouge).
+- **Mot fort** (environ 1 phrase sur 4) : petits mots en MAJUSCULES au-dessus, puis **le mot fort très grand, en MAJUSCULES, coloré**, le tout **centré** (plus d'escalier).
 
-## Rythme
-- **Dynamique maîtrisé.**
-- 3 premières secondes très rapides (1 plan par seconde) avec la phrase choc.
-- Ensuite, un plan toutes les 2 à 3 secondes.
-- Tous les silences et les « euh » coupés.
-- Zoom sec (110 %) sur les phrases clés.
-- Pour LinkedIn : même montage, en un peu plus posé.
-
-## Titres et chiffres
-- **Texte pur** : Figtree ExtraBold, blanc, même ombre que les sous-titres. Pas de cadre, pas de carte.
-- Les chiffres **défilent comme un compteur** jusqu'à la valeur finale.
-
-## Visuels
-- **Captures d'écran** : dans un iPhone ou un écran qui flotte et pivote doucement, avec l'intervenant flou derrière.
-- **Produits** : détourés au centre, petite ombre, lente rotation.
-- **Lieux** : plein écran avec un zoom lent.
-
-## Transitions
-- **80 % de coupes sèches.**
-- **Flou de vitesse** rapide (0,2 s) seulement quand on passe de l'intervenant à un visuel, 3 à 5 fois par vidéo.
-- **Glitch léger** seulement sur les chiffres qui changent ou les mots chocs.
+## Animations (une toutes les 1 à 2 secondes)
+- **Étiquettes** : cartes blanches ou jaunes, arrondies, inclinées, avec ombre. Elles peuvent être **barrées d'un trait rouge**.
+- **Badge** en haut (ex. « CAS CLIENT »).
+- **Graphiques** : barres (jaune / rouge), courbe néon jaune qui se dessine, calendrier.
+- **Coches jaunes** qui s'alignent sur l'image pour les listes.
+- **Compteurs** en jaune.
+- **Zoom sec** à 110 % sur les phrases clés.
+- Captures d'écran dans un iPhone qui flotte (quand on a des visuels du client).
 
 ## Son
-- La voix d'abord : nettoyée et égalisée.
-- **Musique instrumentale minimale, très basse** (environ 20 dB sous la voix).
-- **5 à 10 bruitages discrets** par vidéo : whoosh, pop, glitch.
+- La voix d'abord.
+- **Musique** de fond permanente, environ **10 dB sous la voix**.
+- **Un bruitage par animation** environ (pop, tic, whoosh, montée), jamais plus de 6 dB au-dessus de la voix.
 - Volume final : **-14 LUFS** (pic max -1 dB).
 
 ## Début et fin
-- **Aucun habillage** : on commence directement sur la phrase la plus forte.
+- On commence directement sur la phrase la plus forte, avec des étiquettes dès la première seconde.
+- Fin : l'image s'assombrit et une **étiquette jaune reprend l'accroche** (effet boucle).
 - Pas de logo, pas d'écran de fin.
 
 ## À ne jamais faire
-- Mettre de l'orange ou une autre couleur dans la vidéo.
-- Faire une intro avec le logo.
-- Mettre une transition à chaque plan.
-- Utiliser une musique qui couvre la voix ou un son tendance non libre de droits.
-- Placer du texte dans les zones des boutons Instagram/TikTok (bas et côté droit de l'écran).
+- Mettre de l'orange dans la vidéo.
+- Laisser plus de 2 secondes sans rien de nouveau à l'écran.
+- Afficher un chiffre ou un résultat que l'intervenant ne dit pas.
+- Cacher le visage avec un texte ou une étiquette.
+- Placer du texte dans les zones des boutons Instagram/TikTok (220 px en haut, 420 px en bas, 140 px à droite).

@@ -36,7 +36,9 @@ export type Theme = {
   noir: string;
   opaciteAutres: number;
   ombre: string;
-  police: {normal: string; titre: string};
+  police: {normal: string; titre: string; black?: string; petit?: string};
+  jaune?: string; rouge?: string; rougeFonce?: string;
+  dispositionFort?: 'escalier' | 'empile';
   tailles: {normal: number; petit: number; fort: number; titre: number};
   ySousTitres: number;
 };
