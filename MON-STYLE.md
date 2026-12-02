@@ -23,7 +23,8 @@
 
 ## Sous-titres (comme la vidéo « Marketing-rapporte »)
 - **Par lignes entières, jamais mot par mot** : chaque ligne apparaît d'un coup, en passant du flou au net.
-- **1 à 3 lignes** empilées, légèrement décalées ; le bloc s'efface à la fin de la phrase.
+- **1 à 3 lignes** empilées, **toutes centrées** ; chaque partie de phrase s'efface **dès qu'elle est dite**.
+- La ponctuation et les **guillemets** du script sont affichés (ex. : « Est-ce qu'on… ? »).
 - **Figtree** : fine et petite pour les lignes longues, plus grande pour les lignes courtes, **en gras** pour les mots forts (qui peuvent être en jaune).
 - Blancs, ombre noire floue, **sous la poitrine** (1160 px du haut).
 - Ce qui est déjà écrit en gros à l'écran n'est pas répété.

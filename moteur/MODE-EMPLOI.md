@@ -72,3 +72,9 @@ Le rendu utilise le Chromium déjà installé dans l'environnement. S'il plante 
 - Tailles : ligne longue fine et petite, ligne courte plus grande, ligne avec un mot de `mots_cles` en gras (Figtree Bold) et la plus grande.
 - Une ligne ne se termine jamais sur un petit mot (un, le, de, à…) ; un mot seul en fin de phrase rejoint la ligne précédente.
 - Masquage des doublons : une expression écrite en gros n'est retirée des sous-titres que si elle est prononcée en entier et dans l'ordre.
+
+## Ponctuation, guillemets et durée des sous-titres (02/12/2026)
+- `"script": "chemin/vers/script.txt"` dans effets.json : la ponctuation et les guillemets « » du script validé sont recopiés sur la transcription (la transcription automatique les oublie souvent).
+- Un bloc de sous-titres s'arrête à chaque virgule ou fin de phrase, après une pause, ou 1 s après la fin de sa première ligne (`sous_titres.blocs.vie_premiere_ligne_s`).
+- Toutes les lignes sont centrées (`decalages_px: [0]`).
+- Fin de vidéo : plus d'étiquette ni d'image figée par défaut ; la vidéo s'arrête sur le dernier mot.

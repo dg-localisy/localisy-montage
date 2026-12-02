@@ -357,10 +357,10 @@ export const Grain: React.FC<{frame: number; force: number}> = ({frame, force}) 
 export type LigneBloc = {mots: number[]; debut: number; taille: number; police: string; dx: number};
 export type Bloc = {debut: number; fin: number; lignes: LigneBloc[]};
 export const SousTitresBlocs: React.FC<{t: number; mots: Mot[]; blocs: Bloc[]; th: Theme; y: number}> = ({t, mots, blocs, th, y}) => {
-  const bi = blocs.findIndex((b, i) => t >= b.debut - 0.05 && t < Math.min(b.fin + 0.35, blocs[i + 1]?.debut ?? 1e9));
+  const bi = blocs.findIndex((b, i) => t >= b.debut - 0.05 && t < Math.min(b.fin + 0.25, blocs[i + 1]?.debut ?? 1e9));
   if (bi < 0) return null;
   const b = blocs[bi];
-  const finBloc = Math.min(b.fin + 0.35, blocs[bi + 1]?.debut ?? 1e9);
+  const finBloc = Math.min(b.fin + 0.25, blocs[bi + 1]?.debut ?? 1e9);
   const sortie = clamp((t - (finBloc - 0.12)) / 0.12);
   let top = y - (b.lignes[0]?.taille ?? 60) * 0.7;
   return (

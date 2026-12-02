@@ -136,12 +136,12 @@
       "taille_forte_px": 92,
       "regle_tailles": "ligne longue (plus de 11 caracteres) : fine et petite ; ligne courte : fine et plus grande ; ligne avec un mot cle : en gras et la plus grande",
       "decalages_px": [
-        0,
-        40,
-        -20
+        0
       ],
       "mots_par_ligne": "1 a 3",
-      "lignes_par_bloc": "1 a 3 (une phrase)"
+      "lignes_par_bloc": "1 a 3 (une phrase)",
+      "alignement": "toutes les lignes centrees (pas de decalage)",
+      "duree_de_vie": "un bloc = une partie de phrase : il s'efface des que l'idee est dite (ponctuation, pause, ou 1 s apres la fin de sa premiere ligne)"
     }
   },
   "titres_et_chiffres": {

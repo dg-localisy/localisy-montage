@@ -162,7 +162,7 @@ def blocs_sous_titres(mots, st):
     cfg = st.get("blocs", {})
     T = {"petit": cfg.get("taille_petite_px", 56), "moyen": cfg.get("taille_moyenne_px", 74), "fort": cfg.get("taille_forte_px", 92)}
     P = {"petit": cfg.get("police_fine", "Figtree Regular"), "moyen": cfg.get("police_fine", "Figtree Regular"), "fort": cfg.get("police_forte", "Figtree Bold")}
-    DX = cfg.get("decalages_px", [0, 40, -20])
+    DX = cfg.get("decalages_px", [0]) or [0]
     PETITS = {"un", "une", "le", "la", "les", "l'", "de", "des", "du", "d'", "à", "au", "aux", "en", "et", "ou", "qui", "que",
               "qu'", "pour", "sur", "par", "a", "on", "ce", "se", "son", "sa", "ses", "est", "c'est", "avec", "dans", "plus", "ça"}
     lignes, cur = [], []
@@ -177,7 +177,7 @@ def blocs_sous_titres(mots, st):
         if cur:
             prev = mots[cur[-1]]
             n_car = sum(len(mots[k]["texte"]) + 1 for k in cur) + len(m["texte"])
-            if m["debut"] - prev["fin"] > 0.35 or re.search(r"[,.;:!?…]$", prev["texte"]) or m["cle"] or prev["cle"]:
+            if m["debut"] - prev["fin"] > 0.35 or re.search(r"[,.;:!?…]\s*»?$", prev["texte"]) or m["cle"] or prev["cle"]:
                 fermer()
             elif len(cur) >= 4 or n_car > 24:
                 fermer(reporter=True)
@@ -188,17 +188,21 @@ def blocs_sous_titres(mots, st):
     for L in lignes:
         if fus and len(L) == 1 and not mots[L[0]]["cle"] and not mots[fus[-1][-1]]["cle"] \
                 and mots[L[0]]["debut"] - mots[fus[-1][-1]]["fin"] < 0.35 \
-                and not re.search(r"[.!?…]$", mots[fus[-1][-1]]["texte"]) \
+                and not re.search(r"[.!?…]\s*»?$", mots[fus[-1][-1]]["texte"]) \
                 and sum(len(mots[k]["texte"]) + 1 for k in fus[-1] + L) <= 26:
             fus[-1] = fus[-1] + L
         else:
             fus.append(L)
     lignes = fus
     blocs, b = [], []
+    vie = cfg.get("vie_premiere_ligne_s", 1.0)
     for li, L in enumerate(lignes):
         if b:
             prev = mots[b[-1][-1]]
-            if (len(b) >= 3 or re.search(r"[.!?…]$", prev["texte"]) or mots[L[0]]["debut"] - prev["fin"] > 0.6):
+            # nouveau bloc : fin de phrase ou de proposition, pause, 3 lignes, ou premiere ligne dite depuis plus de 1 s
+            # (un sous-titre ne reste pas affiche quand on est passe a autre chose)
+            if (len(b) >= 3 or re.search(r"[.,;:!?…]\s*»?$", prev["texte"]) or mots[L[0]]["debut"] - prev["fin"] > 0.45
+                    or mots[L[0]]["debut"] - mots[b[0][-1]]["fin"] > vie):
                 blocs.append(b); b = []
         b.append(L)
     if b: blocs.append(b)
@@ -330,12 +334,31 @@ def main():
     for w in tr["words"]:
         if w.get("type") != "word" or w["start"] >= fx.get("duree", 1e9): continue
         txt = corriger(w["text"].replace("«", "").replace("»", "").strip(), ch)   # guillemets de la transcription retires
-        if not norm(txt) and not re.search(r"[?!]", txt): continue
+        if not norm(txt):
+            if mots and re.search(r"[?!.,;:…]", txt): mots[-1]["texte"] += (" " if re.search(r"[?!:;]", txt) else "") + txt.strip()
+            continue
         n = norm(txt)
         m = {"texte": txt, "debut": round(w["start"], 3), "fin": round(w["end"], 3), "cle": n in cles}
         c = teinte_de(cles.get(n)) if n in cles else teinte_de(inline.get(n))
         if c: m["couleur"] = c
         mots.append(m)
+    # ponctuation du script valide recopiee sur la transcription (virgules, points) : les sous-titres
+    # s'arretent ainsi a la fin de chaque partie de phrase, meme si la transcription a oublie la virgule
+    if fx.get("script") and os.path.exists(chemin(fx["script"])):
+        brut = open(chemin(fx["script"]), encoding="utf-8").read()
+        brut = re.sub(r"«\s*", "«", brut); brut = re.sub(r"\s*»", "»", brut)          # guillemets colles a leur mot
+        brut = re.sub(r"[ \t]+([:;?!])", "\u00a0\\1", brut)                          # : ; ? ! colles au mot d'avant
+        sc = [w for w in re.split(r"[ \t\r\n]+", brut) if norm(w)]
+        sm = difflib.SequenceMatcher(None, [norm(w) for w in sc], [norm(m["texte"]) for m in mots], autojunk=False)
+        for tag, i1, i2, j1, j2 in sm.get_opcodes():
+            if tag != "equal": continue
+            for k in range(i2 - i1):
+                sw, m = sc[i1 + k], mots[j1 + k]
+                if sw.startswith("«") and not m["texte"].startswith("«"): m["texte"] = "« " + m["texte"]
+                p_ = re.search(r"[,.;:!?…]+", re.sub(r"^.*?(?=[\u00a0,.;:!?…»]*$)", "", sw))
+                if p_ and not re.search(r"[,.;:!?…]", m["texte"][-3:]):
+                    m["texte"] += (" " if p_.group(0)[0] in ":;!?" else "") + p_.group(0)
+                if sw.endswith("»") and not m["texte"].endswith("»"): m["texte"] += " »"
     v2 = "jaune" in couls
     mpg = re.findall(r"\d+", str(ch["sous_titres"]["mode_normal"].get("mots_par_groupe", "2 a 4")))
     effets = fx["effets"]
