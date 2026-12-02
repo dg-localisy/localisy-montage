@@ -101,7 +101,7 @@
       "hauteur_px": 1160,
       "description": "sous la poitrine, au-dessus de la zone des boutons (abaisse le 01/12/2026 a la demande de l'utilisatrice)"
     },
-    "apparition": "mot par mot, au moment ou il est prononce, sans attenuer les autres mots",
+    "apparition": "PAR LIGNES ENTIERES (jamais mot par mot) : chaque ligne apparait d'un coup, du flou au net (0,12 s), quand on commence a la dire ; 1 a 3 lignes s'empilent, legerement decalees ; le bloc s'efface (net -> flou) a la fin de la phrase",
     "mode_normal": {
       "police": "Figtree SemiBold",
       "taille_px": 74,
@@ -125,7 +125,24 @@
         "couleur": "jaune ou rouge"
       }
     },
-    "doublons": "un mot deja affiche en gros (etiquette, compteur, titre, jauge, tampon, barres) n'est PAS repete en sous-titre (automatique)"
+    "doublons": "un mot deja affiche en gros (etiquette, compteur, titre, jauge, tampon, barres) n'est PAS repete en sous-titre (automatique)",
+    "style": "blocs",
+    "reference_apparition": "video Marketing-rapporte (dossier Podcast interne)",
+    "blocs": {
+      "police_fine": "Figtree Regular",
+      "police_forte": "Figtree Bold",
+      "taille_petite_px": 56,
+      "taille_moyenne_px": 74,
+      "taille_forte_px": 92,
+      "regle_tailles": "ligne longue (plus de 11 caracteres) : fine et petite ; ligne courte : fine et plus grande ; ligne avec un mot cle : en gras et la plus grande",
+      "decalages_px": [
+        0,
+        40,
+        -20
+      ],
+      "mots_par_ligne": "1 a 3",
+      "lignes_par_bloc": "1 a 3 (une phrase)"
+    }
   },
   "titres_et_chiffres": {
     "style": "etiquettes : cartes arrondies inclinees (blanches ou jaunes) avec ombre, texte Figtree ExtraBold MAJUSCULES noir ; peuvent etre barrees d'un trait rouge",

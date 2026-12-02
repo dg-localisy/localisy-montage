@@ -21,10 +21,12 @@
 - **Figtree** (fichiers dans `polices/`).
 - SemiBold pour les sous-titres, ExtraBold pour les petits mots en majuscules et les étiquettes, Black pour les très grands mots.
 
-## Sous-titres
-- **Blancs**, ombre noire floue, **sous la poitrine** (1160 px du haut), **1 à 3 mots**, mot par mot.
-- Un mot clé peut être coloré directement dans la ligne (jaune ou rouge).
-- **Mot fort** (environ 1 phrase sur 4) : petits mots en MAJUSCULES au-dessus, puis **le mot fort très grand, en MAJUSCULES, coloré**, le tout **centré** (plus d'escalier).
+## Sous-titres (comme la vidéo « Marketing-rapporte »)
+- **Par lignes entières, jamais mot par mot** : chaque ligne apparaît d'un coup, en passant du flou au net.
+- **1 à 3 lignes** empilées, légèrement décalées ; le bloc s'efface à la fin de la phrase.
+- **Figtree** : fine et petite pour les lignes longues, plus grande pour les lignes courtes, **en gras** pour les mots forts (qui peuvent être en jaune).
+- Blancs, ombre noire floue, **sous la poitrine** (1160 px du haut).
+- Ce qui est déjà écrit en gros à l'écran n'est pas répété.
 
 ## Animations (une toutes les 2 à 3 secondes, chacune visible au moins 2 s)
 - **Jamais deux fois de suite le même style** : alterner étiquettes, compteurs, jauge, tampon, surligneur, icônes, graphiques.

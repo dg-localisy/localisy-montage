@@ -1,14 +1,14 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, OffthreadVideo, random, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {loadFont} from '@remotion/fonts';
-import {Accroche, Carte, CarteFin, Chapitres, Compteur, Grain, GrandTitre, Groupe, IconeAnim, Lumiere, Mot, SousTitres} from './Effets';
+import {Accroche, Bloc, Carte, CarteFin, Chapitres, Compteur, Grain, GrandTitre, Groupe, IconeAnim, Lumiere, Mot, SousTitres, SousTitresBlocs} from './Effets';
 import {clamp, easeIn, easeInOut, easeOut, inOut, lerp, Theme} from './outils';
 import {Assombrir, Badge, Barres, Calendrier, Coches, Courbe, Etiquettes, Jauge, Surligneur, Tampon, Teinte} from './Guillaume';
 
 type Props = {
   fps: number; duree: number; largeur: number; hauteur: number;
   video: string; dureeVideo: number; theme: Theme; polices: {famille: string; fichier: string; graisse: string}[];
-  mots: Mot[]; groupes: Groupe[]; effets: any[]; coupes: number[]; chapitres: any[];
+  mots: Mot[]; groupes: Groupe[]; blocs?: Bloc[]; effets: any[]; coupes: number[]; chapitres: any[];
   cadrages?: {s: number; x: number; y: number}[]; teteY?: number; margeTete?: number;
   sons: {fichier: string; debut: number; volume: number}[];
   musique: null | {fichier: string; volumes: number[]};
@@ -138,7 +138,8 @@ export const Video: React.FC<Props> = (p) => {
       {actifs(p.effets, 'surligneur', t).map((e, i) => <Surligneur key={'su' + i} t={t} e={e} th={th} />)}
       {actifs(p.effets, 'tampon', t).map((e, i) => <Tampon key={'tp' + i} t={t} e={e} th={th} />)}
 
-      {!masquerST && <SousTitres t={t} mots={p.mots} groupes={p.groupes} th={th} echelle={lerp(1, 0.7, kc)} y={yST} />}
+      {!masquerST && (p.blocs ? <SousTitresBlocs t={t} mots={p.mots} blocs={p.blocs} th={th} y={yST} />
+        : <SousTitres t={t} mots={p.mots} groupes={p.groupes} th={th} echelle={lerp(1, 0.7, kc)} y={yST} />)}
 
       <Chapitres t={t} chapitres={p.chapitres} duree={fin ? fin.debut : p.duree} th={th}
         visible={(1 - kt) * (fin && t >= fin.debut ? 0 : 1) * (actifs(p.effets, 'accroche', t).length ? 0 : 1)} />

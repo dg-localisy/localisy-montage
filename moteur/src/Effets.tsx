@@ -350,3 +350,32 @@ export const Grain: React.FC<{frame: number; force: number}> = ({frame, force}) 
     </svg>
   </AbsoluteFill>
 );
+
+/* ============================== SOUS-TITRES EN BLOCS (style « Marketing-rapporte ») ==============================
+   Chaque ligne apparait d'un coup (flou -> net) quand on commence a la dire ; 1 a 3 lignes s'empilent,
+   tailles et epaisseurs variees ; le bloc s'efface (net -> flou) a la fin de la phrase. */
+export type LigneBloc = {mots: number[]; debut: number; taille: number; police: string; dx: number};
+export type Bloc = {debut: number; fin: number; lignes: LigneBloc[]};
+export const SousTitresBlocs: React.FC<{t: number; mots: Mot[]; blocs: Bloc[]; th: Theme; y: number}> = ({t, mots, blocs, th, y}) => {
+  const bi = blocs.findIndex((b, i) => t >= b.debut - 0.05 && t < Math.min(b.fin + 0.35, blocs[i + 1]?.debut ?? 1e9));
+  if (bi < 0) return null;
+  const b = blocs[bi];
+  const finBloc = Math.min(b.fin + 0.35, blocs[bi + 1]?.debut ?? 1e9);
+  const sortie = clamp((t - (finBloc - 0.12)) / 0.12);
+  let top = y - (b.lignes[0]?.taille ?? 60) * 0.7;
+  return (
+    <div style={{position: 'absolute', left: 0, top: 0, width: W, height: 1920}}>
+      {b.lignes.map((l, i) => {
+        const a = clamp((t - (l.debut - 0.04)) / 0.12);
+        const yl = top; top += l.taille * 1.08;
+        if (a <= 0) return null;
+        const k = a * (1 - sortie);
+        return (
+          <div key={i} style={{position: 'absolute', top: yl, left: 0, width: W, textAlign: 'center', whiteSpace: 'nowrap',
+            fontFamily: l.police, fontSize: l.taille, lineHeight: 1, color: th.texte, textShadow: th.ombre, opacity: k,
+            filter: `blur(${((1 - a) * 10 + sortie * 10).toFixed(2)}px)`, transform: `translateX(${l.dx}px) scale(${lerp(1.04, 1, easeOut(a))})`}}>
+            {l.mots.map((mi, j) => <span key={j} style={{color: mots[mi].couleur ?? th.texte}}>{(j ? ' ' : '') + mots[mi].texte}</span>)}
+          </div>);
+      })}
+    </div>);
+};

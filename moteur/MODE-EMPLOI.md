@@ -65,3 +65,10 @@ Le rendu utilise le Chromium déjà installé dans l'environnement. S'il plante 
 - Sous-titres : les mots déjà écrits en gros par un effet sont retirés automatiquement ; `masquer_mots` ajoute des mots à retirer, `garder_sous_titres: true` désactive.
 - Cadrage : `haut_de_tete_px` (haut du crâne dans l'image, ex. 285) et `marge_tete_px` protègent la tête ; `cadrages` remplace la liste des cadrages.
 - Sons doux de la charte v2 (page, clic, bulle, souffle, basse, cloche), volumes réglés dans `composer.py` (`VOLUMES_V2`).
+
+## Sous-titres en blocs (02/12/2026, style de la vidéo « Marketing-rapporte »)
+- Activés par `sous_titres.style = "blocs"` dans `ma-charte.json` (réglages dans `sous_titres.blocs`).
+- Chaque ligne (1 à 4 mots) apparaît d'un coup, du flou au net ; 1 à 3 lignes s'empilent ; le bloc s'efface en fin de phrase.
+- Tailles : ligne longue fine et petite, ligne courte plus grande, ligne avec un mot de `mots_cles` en gras (Figtree Bold) et la plus grande.
+- Une ligne ne se termine jamais sur un petit mot (un, le, de, à…) ; un mot seul en fin de phrase rejoint la ligne précédente.
+- Masquage des doublons : une expression écrite en gros n'est retirée des sous-titres que si elle est prononcée en entier et dans l'ordre.

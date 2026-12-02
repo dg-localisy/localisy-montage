@@ -121,8 +121,12 @@ def grouper(mots, max_mots=4, max_car=22):
 
 # ----------------------------------------------------------------------------- texte deja affiche en gros
 SYMBOLES = {"€": " euros ", "×": " fois ", "&": " et ", "%": " pour cent "}
+def _jetons(x):
+    for k, v in SYMBOLES.items(): x = x.replace(k, v)
+    return [norm(w) for w in re.split(r"[\s\u00a0]+", x) if norm(w)]
+
 def textes_affiches(e):
-    """Textes ecrits en gros par un effet (ils ne doivent pas etre repetes dans les sous-titres)."""
+    """Expressions ecrites en gros par un effet (listes de mots normalises)."""
     T = []
     ty = e["type"]
     if ty == "etiquettes": T += [it.get("texte", "") for it in e.get("items", [])]
@@ -132,21 +136,83 @@ def textes_affiches(e):
         T += [f"{e.get('prefixe', '')}{ent}{e.get('suffixe', '')}"]
     if ty == "barres": T += [it.get("label", "") for it in e.get("items", [])]
     if ty == "jauge": T += [e.get("valeur_txt", ""), e.get("texte", "")]
-    if e.get("masquer_mots"): T += [e["masquer_mots"]]
-    out = set()
-    for x in T:
-        for k, v in SYMBOLES.items(): x = x.replace(k, v)
-        out |= {norm(w) for w in re.split(r"[\s\u00a0]+", x) if norm(w)}
-    return out
+    return [j for j in (_jetons(x) for x in T) if j]
 
 def cacher_mots_affiches(mots, effets):
+    """Retire des sous-titres une expression affichee en gros, seulement si elle est prononcee EN ENTIER et dans l'ordre
+    pendant l'effet (evite de cacher un petit mot isole comme « a » ou « de »). masquer_mots : mots retires un par un."""
     for e in effets:
         if e.get("garder_sous_titres"): continue
-        mt = textes_affiches(e)
-        if not mt: continue
         a, b = e.get("debut", 0) - 0.4, e.get("fin", e.get("debut", 0) + 1)
-        for m in mots:
-            if a <= m["debut"] <= b and norm(m["texte"]) in mt: m["cache"] = True
+        idx = [i for i, m in enumerate(mots) if a <= m["debut"] <= b]
+        nm = [norm(mots[i]["texte"]) for i in idx]
+        for expr in textes_affiches(e):
+            L = len(expr)
+            for k in range(len(nm) - L + 1):
+                if nm[k:k + L] == expr:
+                    for i in idx[k:k + L]: mots[i]["cache"] = True
+        for w in _jetons(e.get("masquer_mots", "")):
+            for i, n in zip(idx, nm):
+                if n == w: mots[i]["cache"] = True
+
+# ----------------------------------------------------------------------------- sous-titres en blocs (style Marketing-rapporte)
+def blocs_sous_titres(mots, st):
+    """Decoupe en lignes (1 a 3 mots) puis en blocs (1 a 3 lignes, une phrase). Lignes longues : fines et petites ;
+    lignes courtes : plus grandes ; ligne avec un mot cle : en gras, encore plus grande."""
+    cfg = st.get("blocs", {})
+    T = {"petit": cfg.get("taille_petite_px", 56), "moyen": cfg.get("taille_moyenne_px", 74), "fort": cfg.get("taille_forte_px", 92)}
+    P = {"petit": cfg.get("police_fine", "Figtree Regular"), "moyen": cfg.get("police_fine", "Figtree Regular"), "fort": cfg.get("police_forte", "Figtree Bold")}
+    DX = cfg.get("decalages_px", [0, 40, -20])
+    PETITS = {"un", "une", "le", "la", "les", "l'", "de", "des", "du", "d'", "à", "au", "aux", "en", "et", "ou", "qui", "que",
+              "qu'", "pour", "sur", "par", "a", "on", "ce", "se", "son", "sa", "ses", "est", "c'est", "avec", "dans", "plus", "ça"}
+    lignes, cur = [], []
+    def fermer(reporter=False):
+        report = []
+        # ne jamais finir une ligne coupee par manque de place sur un petit mot : il passe a la ligne suivante
+        while reporter and len(cur) > 1 and norm(mots[cur[-1]]["texte"]) in PETITS:
+            report.insert(0, cur.pop())
+        if cur: lignes.append(list(cur))
+        cur.clear(); cur.extend(report)
+    for i, m in enumerate(mots):
+        if cur:
+            prev = mots[cur[-1]]
+            n_car = sum(len(mots[k]["texte"]) + 1 for k in cur) + len(m["texte"])
+            if m["debut"] - prev["fin"] > 0.35 or re.search(r"[,.;:!?…]$", prev["texte"]) or m["cle"] or prev["cle"]:
+                fermer()
+            elif len(cur) >= 4 or n_car > 24:
+                fermer(reporter=True)
+        cur.append(i)
+    fermer()
+    # un mot seul en fin de phrase rejoint la ligne d'avant s'il y a la place (ex. « mois. »)
+    fus = []
+    for L in lignes:
+        if fus and len(L) == 1 and not mots[L[0]]["cle"] and not mots[fus[-1][-1]]["cle"] \
+                and mots[L[0]]["debut"] - mots[fus[-1][-1]]["fin"] < 0.35 \
+                and not re.search(r"[.!?…]$", mots[fus[-1][-1]]["texte"]) \
+                and sum(len(mots[k]["texte"]) + 1 for k in fus[-1] + L) <= 26:
+            fus[-1] = fus[-1] + L
+        else:
+            fus.append(L)
+    lignes = fus
+    blocs, b = [], []
+    for li, L in enumerate(lignes):
+        if b:
+            prev = mots[b[-1][-1]]
+            if (len(b) >= 3 or re.search(r"[.!?…]$", prev["texte"]) or mots[L[0]]["debut"] - prev["fin"] > 0.6):
+                blocs.append(b); b = []
+        b.append(L)
+    if b: blocs.append(b)
+    out = []
+    for B in blocs:
+        ls = []
+        for j, L in enumerate(B):
+            txt = " ".join(mots[k]["texte"] for k in L)
+            role = "fort" if any(mots[k]["cle"] for k in L) else ("moyen" if len(txt) <= 11 else "petit")
+            ls.append({"mots": L, "debut": mots[L[0]]["debut"], "taille": T[role], "police": P[role], "dx": DX[j % len(DX)], "role": role})
+        if len(ls) >= 2 and all(l["role"] == "petit" for l in ls):     # au moins une ligne mise en valeur par bloc
+            ls[-1]["taille"], ls[-1]["role"] = T["moyen"], "moyen"
+        out.append({"debut": ls[0]["debut"], "fin": mots[B[-1][-1]]["fin"], "lignes": ls})
+    return out
 
 # ----------------------------------------------------------------------------- sons par animation
 def sons_des_effets(effets, v2=False):
@@ -263,7 +329,8 @@ def main():
     mots = []
     for w in tr["words"]:
         if w.get("type") != "word" or w["start"] >= fx.get("duree", 1e9): continue
-        txt = corriger(w["text"].strip(), ch)
+        txt = corriger(w["text"].replace("«", "").replace("»", "").strip(), ch)   # guillemets de la transcription retires
+        if not norm(txt) and not re.search(r"[?!]", txt): continue
         n = norm(txt)
         m = {"texte": txt, "debut": round(w["start"], 3), "fin": round(w["end"], 3), "cle": n in cles}
         c = teinte_de(cles.get(n)) if n in cles else teinte_de(inline.get(n))
@@ -309,6 +376,7 @@ def main():
              "ySousTitres": st["position"]["hauteur_px"]}
     polices = [{"famille": "Figtree Medium", "fichier": "polices/Figtree-Medium.ttf", "graisse": "400"},
                {"famille": "Figtree SemiBold", "fichier": "polices/Figtree-SemiBold.ttf", "graisse": "400"},
+               {"famille": "Figtree Bold", "fichier": "polices/Figtree-Bold.ttf", "graisse": "400"},
                {"famille": "Figtree Regular", "fichier": "polices/Figtree-Regular.ttf", "graisse": "400"},
                {"famille": "Figtree ExtraBold", "fichier": "polices/Figtree-ExtraBold.ttf", "graisse": "400"},
                {"famille": "Figtree Black", "fichier": "polices/Figtree-Black.ttf", "graisse": "400"}]
@@ -340,7 +408,8 @@ def main():
                    "info": {"voix_lufs": voix, "musique_lufs": mus, "gain_parole_db": round(g_parole, 1)}}
 
     props = {"fps": FPS, "duree": round(duree, 3), "largeur": 1080, "hauteur": 1920, "video": nomv, "dureeVideo": duree_video,
-             "theme": theme, "polices": polices, "mots": mots_st, "groupes": groupes, "effets": effets,
+             "theme": theme, "polices": polices, "mots": mots_st, "groupes": groupes,
+             "blocs": blocs_sous_titres(mots_st, st) if st.get("style") == "blocs" else None, "effets": effets,
              "coupes": fx.get("coupes", []), "chapitres": fx.get("chapitres", []), "sons": sons_des_effets(effets, v2),
              "cadrages": fx.get("cadrages"), "teteY": fx.get("haut_de_tete_px"), "margeTete": fx.get("marge_tete_px", 80),
              "musique": musique, "apercus": apercus(effets),
