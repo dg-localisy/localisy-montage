@@ -98,8 +98,8 @@
     "contour": "aucun",
     "position": {
       "ancrage": "centre horizontal",
-      "hauteur_px": 1010,
-      "description": "au niveau de la poitrine"
+      "hauteur_px": 1160,
+      "description": "sous la poitrine, au-dessus de la zone des boutons (abaisse le 01/12/2026 a la demande de l'utilisatrice)"
     },
     "apparition": "mot par mot, au moment ou il est prononce, sans attenuer les autres mots",
     "mode_normal": {
@@ -124,7 +124,8 @@
         "casse": "MAJUSCULES",
         "couleur": "jaune ou rouge"
       }
-    }
+    },
+    "doublons": "un mot deja affiche en gros (etiquette, compteur, titre, jauge, tampon, barres) n'est PAS repete en sous-titre (automatique)"
   },
   "titres_et_chiffres": {
     "style": "etiquettes : cartes arrondies inclinees (blanches ou jaunes) avec ombre, texte Figtree ExtraBold MAJUSCULES noir ; peuvent etre barrees d'un trait rouge",
@@ -144,12 +145,14 @@
   "rythme_de_coupe": {
     "style": "dynamique maitrise",
     "accroche_0_3s": "tres rapide, environ 1 plan par seconde",
-    "ensuite": "1 animation toutes les 1 a 2 secondes",
+    "ensuite": "1 animation toutes les 2 a 3 secondes ; chaque element reste AU MOINS 2 s a l'ecran (le temps de le lire)",
     "silences": "tous coupes : pause max 0,35 s ; seuil de silence CALIBRE automatiquement sur chaque fichier (outil derush)",
     "hesitations": "couper les euh, bah, hum",
     "punch_in": "zoom sec a 110% sur les phrases cles",
     "inserts_visuels": "frequents (captures, chiffres) pour relancer l'attention",
-    "variante_linkedin": "meme montage mais plans de 3 a 5 s, moins de punch-in"
+    "variante_linkedin": "meme montage mais plans de 3 a 5 s, moins de punch-in",
+    "variete": "ne pas enchainer deux fois le meme type d'animation ; varier etiquettes, compteurs, jauge, tampon, surligneur, icones, graphiques",
+    "cadrage": "la tete ne doit jamais etre coupee : renseigner haut_de_tete_px dans effets.json (protection automatique), cadrages doux (110 % max)"
   },
   "transitions": {
     "coupes_seches_pourcentage": 80,
@@ -173,14 +176,17 @@
       "droits": "libre de droits usage commercial ou fournie par le client"
     },
     "bruitages": {
-      "nombre_par_video": "environ 1 par animation (15 a 25)",
-      "regle": "jamais plus de 6 dB au-dessus de la voix (mesure avant le rendu)",
+      "nombre_par_video": "15 a 20, doux",
+      "regle": "2 a 4 dB SOUS la voix ; jamais plus de 6 dB au-dessus (mesure avant le rendu)",
       "types": [
-        "pop a l'apparition d'une etiquette",
-        "tic pour les coches",
-        "whoosh pour les teintes et transitions",
-        "montee pour les courbes et compteurs"
-      ]
+        "page (froissement) pour les etiquettes",
+        "clic boise pour les coches",
+        "bulle pour les apparitions",
+        "souffle pour les titres, teintes et jauges",
+        "basse sourde pour les chiffres et tampons",
+        "cloche douce quand un objectif est atteint"
+      ],
+      "a_eviter": "pop, tic et montee (juges agacants le 01/12/2026)"
     }
   },
   "debut_et_fin": {

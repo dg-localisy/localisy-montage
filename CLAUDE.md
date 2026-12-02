@@ -12,10 +12,10 @@ Règles clés de la charte :
 - Vidéo verticale 1080×1920. Instagram d'abord, puis TikTok, Facebook, LinkedIn.
 - **Charte v2 (01/12/2026, style de Guillaume, vidéo de référence ERREURCOMMISEV2)** : texte blanc, mots positifs en **jaune #F8D000**, négatifs en **rouge #E8202A**. Toujours **aucun orange** dans la vidéo.
 - Police **Figtree** : SemiBold pour les sous-titres, ExtraBold pour les petits mots en majuscules et les étiquettes, Black pour les mots forts. Fichiers dans `polices/`.
-- Sous-titres : blancs, 1 à 3 mots, ombre noire floue, y ≈ 1010, mot par mot. Mot fort **empilé et centré**, en majuscules et coloré (`mots_cles` : `{mot: "jaune"|"rouge"}`), mot coloré dans la ligne (`mots_couleur`).
-- Rythme : une animation toutes les 1 à 2 s. Silences coupés (pause max 0,35 s), zoom sec à 110 %.
+- Sous-titres : blancs, 1 à 3 mots, ombre noire floue, y ≈ 1160, mot par mot. Mot fort **empilé et centré**, en majuscules et coloré (`mots_cles` : `{mot: "jaune"|"rouge"}`), mot coloré dans la ligne (`mots_couleur`).
+- Rythme : une animation toutes les 2 à 3 s, chacune visible **au moins 2 s**, jamais deux fois de suite le même style. Silences coupés (pause max 0,35 s), zoom sec à 110 %. Tête jamais coupée : `haut_de_tete_px` dans effets.json.
 - Étiquettes inclinées (blanches/jaunes, barrables en rouge), badge, barres, courbe néon, calendrier, coches jaunes, teinte rouge, fin en boucle (voir `moteur/MODE-EMPLOI.md`). Ne jamais cacher le visage : vérifier les aperçus.
-- Son : musique 10 dB sous la voix, environ 1 bruitage par animation (jamais plus de 6 dB au-dessus de la voix), **-14 LUFS**, pic ≤ -1 dB.
+- Son : musique 10 dB sous la voix, bruitages doux (page, clic, bulle, souffle, basse, cloche) 2 à 4 dB sous la voix (jamais plus de +6 dB), **-14 LUFS**, pic ≤ -1 dB.
 - Pas d'intro avec logo, pas d'écran de fin ; la fin reprend l'accroche (effet boucle).
 - Toujours écrire **LOCALISY** en majuscules. Scribe l'entend souvent mal (Localazy, Localizi…) : corrections dans `mots_a_corriger`.
 - Zones à éviter pour le texte : 220 px en haut, 420 px en bas, 140 px à droite.

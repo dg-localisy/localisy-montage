@@ -4,7 +4,7 @@
 > Vidéo de référence : `ERREURCOMMISEV2` (montage de Guillaume). Remplace le style noir et blanc de la version 1 (30/11/2026).
 
 ## En une phrase
-**Dynamique, coloré et très visuel** : quelque chose de nouveau à l'écran toutes les 1 à 2 secondes, des mots clés en jaune ou en rouge, des étiquettes qui apparaissent et se font barrer.
+**Dynamique, coloré et très visuel** : quelque chose de nouveau à l'écran toutes les 2 à 3 secondes, le temps de le lire, des mots clés en jaune ou en rouge, des animations variées.
 
 ## Pour qui, où
 - Témoignages clients et podcasts internes de l'agence **LOCALISY**.
@@ -22,11 +22,13 @@
 - SemiBold pour les sous-titres, ExtraBold pour les petits mots en majuscules et les étiquettes, Black pour les très grands mots.
 
 ## Sous-titres
-- **Blancs**, ombre noire floue, au niveau de la poitrine, **1 à 3 mots**, mot par mot.
+- **Blancs**, ombre noire floue, **sous la poitrine** (1160 px du haut), **1 à 3 mots**, mot par mot.
 - Un mot clé peut être coloré directement dans la ligne (jaune ou rouge).
 - **Mot fort** (environ 1 phrase sur 4) : petits mots en MAJUSCULES au-dessus, puis **le mot fort très grand, en MAJUSCULES, coloré**, le tout **centré** (plus d'escalier).
 
-## Animations (une toutes les 1 à 2 secondes)
+## Animations (une toutes les 2 à 3 secondes, chacune visible au moins 2 s)
+- **Jamais deux fois de suite le même style** : alterner étiquettes, compteurs, jauge, tampon, surligneur, icônes, graphiques.
+- Ce qui est écrit en gros n'est **pas répété en sous-titre**.
 - **Étiquettes** : cartes blanches ou jaunes, arrondies, inclinées, avec ombre. Elles peuvent être **barrées d'un trait rouge**.
 - **Badge** en haut (ex. « CAS CLIENT »).
 - **Graphiques** : barres (jaune / rouge), courbe néon jaune qui se dessine, calendrier.
@@ -38,7 +40,7 @@
 ## Son
 - La voix d'abord.
 - **Musique** de fond permanente, environ **10 dB sous la voix**.
-- **Un bruitage par animation** environ (pop, tic, whoosh, montée), jamais plus de 6 dB au-dessus de la voix.
+- **Bruitages doux** (froissement de papier, clic boisé, bulle, souffle, basse sourde, cloche), 2 à 4 dB sous la voix. Plus de pop, tic ni montée.
 - Volume final : **-14 LUFS** (pic max -1 dB).
 
 ## Début et fin
@@ -48,7 +50,8 @@
 
 ## À ne jamais faire
 - Mettre de l'orange dans la vidéo.
-- Laisser plus de 2 secondes sans rien de nouveau à l'écran.
+- Faire disparaître un élément avant qu'on ait eu le temps de le lire.
+- Couper la tête de l'intervenant avec un zoom ou un cadrage.
 - Afficher un chiffre ou un résultat que l'intervenant ne dit pas.
 - Cacher le visage avec un texte ou une étiquette.
 - Placer du texte dans les zones des boutons Instagram/TikTok (220 px en haut, 420 px en bas, 140 px à droite).

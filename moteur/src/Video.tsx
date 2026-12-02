@@ -3,12 +3,13 @@ import {AbsoluteFill, Audio, continueRender, delayRender, OffthreadVideo, random
 import {loadFont} from '@remotion/fonts';
 import {Accroche, Carte, CarteFin, Chapitres, Compteur, Grain, GrandTitre, Groupe, IconeAnim, Lumiere, Mot, SousTitres} from './Effets';
 import {clamp, easeIn, easeInOut, easeOut, inOut, lerp, Theme} from './outils';
-import {Assombrir, Badge, Barres, Calendrier, Coches, Courbe, Etiquettes, Teinte} from './Guillaume';
+import {Assombrir, Badge, Barres, Calendrier, Coches, Courbe, Etiquettes, Jauge, Surligneur, Tampon, Teinte} from './Guillaume';
 
 type Props = {
   fps: number; duree: number; largeur: number; hauteur: number;
   video: string; dureeVideo: number; theme: Theme; polices: {famille: string; fichier: string; graisse: string}[];
   mots: Mot[]; groupes: Groupe[]; effets: any[]; coupes: number[]; chapitres: any[];
+  cadrages?: {s: number; x: number; y: number}[]; teteY?: number; margeTete?: number;
   sons: {fichier: string; debut: number; volume: number}[];
   musique: null | {fichier: string; volumes: number[]};
   ambiance: {grain: number; etalonnage: string; vignette: number};
@@ -28,7 +29,8 @@ const camera = (p: Props, t: number) => {
   const coupes = [...(p.coupes ?? [])].sort((a, b) => a - b);
   const idx = coupes.filter((c) => c <= t).length;
   const debutPlan = idx ? coupes[idx - 1] : 0;
-  const c = CADRAGES[idx % CADRAGES.length];
+  const liste = p.cadrages?.length ? p.cadrages : CADRAGES;
+  const c = liste[idx % liste.length];
   let s = c.s * (1 + 0.018 * (t - debutPlan));          // lente avancee
   for (const z of p.effets.filter((e) => e.type === 'zoom')) {
     const r = z.rampe ?? 0.3;   // rampe 0 = zoom sec (punch-in instantane)
@@ -41,7 +43,16 @@ const camera = (p: Props, t: number) => {
     const d = w.duree ?? 0.34, u = (t - (w.temps - d / 2)) / d;
     if (u >= 0 && u <= 1) px = u < 0.5 ? -easeIn(u * 2) * 1080 : 1080 * (1 - easeOut((u - 0.5) * 2));
   }
-  return {s, x: c.x, y: c.y, px};
+  // protection de la tete : le haut du crane (teteY dans l'image d'origine) reste a margeTete px du bord haut,
+  // sans jamais decouvrir de bande noire (deplacement limite a ce que le zoom permet)
+  let x = c.x, y = c.y;
+  if (p.teteY !== undefined) {
+    const yMin = (p.margeTete ?? 80) - (960 + (p.teteY - 960) * s);
+    y = Math.max(y, yMin);
+  }
+  y = Math.max(-960 * (s - 1), Math.min(960 * (s - 1), y));
+  x = Math.max(-540 * (s - 1), Math.min(540 * (s - 1), x));
+  return {s, x, y, px};
 };
 
 export const Video: React.FC<Props> = (p) => {
@@ -123,6 +134,9 @@ export const Video: React.FC<Props> = (p) => {
       {actifs(p.effets, 'calendrier', t).map((e, i) => <Calendrier key={'ca' + i} t={t} e={e} th={th} />)}
       {actifs(p.effets, 'coches', t).map((e, i) => <Coches key={'ch' + i} t={t} e={e} th={th} />)}
       {actifs(p.effets, 'badge', t).map((e, i) => <Badge key={'bd' + i} t={t} e={e} th={th} />)}
+      {actifs(p.effets, 'jauge', t).map((e, i) => <Jauge key={'jg' + i} t={t} e={e} th={th} />)}
+      {actifs(p.effets, 'surligneur', t).map((e, i) => <Surligneur key={'su' + i} t={t} e={e} th={th} />)}
+      {actifs(p.effets, 'tampon', t).map((e, i) => <Tampon key={'tp' + i} t={t} e={e} th={th} />)}
 
       {!masquerST && <SousTitres t={t} mots={p.mots} groupes={p.groupes} th={th} echelle={lerp(1, 0.7, kc)} y={yST} />}
 

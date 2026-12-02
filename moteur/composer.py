@@ -39,7 +39,27 @@ SFX = {
     "pop": "aevalsrc='0.8*sin(2*PI*(500+900*exp(-30*t))*t)*exp(-22*t)':d=0.25:s=48000",
     # tic : coche, frappe
     "tic": "aevalsrc='0.7*sin(2*PI*1800*t)*exp(-60*t)+0.3*(random(0)-0.5)*exp(-120*t)':d=0.08:s=48000",
+    # --- sons doux de la charte v2 ---
+    # souffle : air filtre, attaque et chute douces
+    "souffle": "anoisesrc=d=0.4:c=pink:a=0.9,bandpass=f=1600:width_type=o:w=1.6,lowpass=f=5000,"
+               "volume='pow(sin(PI*t/0.4),2)':eval=frame",
+    # clic : petit clic boise (coches)
+    "clic": "aevalsrc='0.55*sin(2*PI*1050*t)*exp(-95*t)+0.45*sin(2*PI*230*t)*exp(-45*t)':d=0.14:s=48000,lowpass=f=4000",
+    # bulle : petite note ronde qui monte un peu (apparition)
+    "bulle": "aevalsrc='0.5*sin(2*PI*(480*t+900*t*t))*sin(PI*min(t/0.12\\,1))*exp(-14*t)':d=0.22:s=48000,lowpass=f=2500",
+    # basse : coup sourd et rond (chiffres, tampon)
+    "basse": "aevalsrc='0.9*sin(2*PI*58*t)*exp(-6*t)*(1-exp(-150*t))+0.15*sin(2*PI*116*t)*exp(-9*t)':d=0.6:s=48000",
+    # cloche : carillon doux (objectif atteint)
+    "cloche": "aevalsrc='(0.3*sin(2*PI*660*t)*exp(-3*t)+0.2*sin(2*PI*990*t)*exp(-4*t)+0.1*sin(2*PI*1320*t)*exp(-5*t))*(1-exp(-60*t))':d=1.2:s=48000",
+    # page : froissement de papier tres court (etiquettes)
+    "page": "anoisesrc=d=0.18:c=white:a=0.8,highpass=f=1800,lowpass=f=7000,volume='exp(-28*t)':eval=frame",
 }
+# charte v2 : quel son pour quel effet (plus doux que pop / tic / montee)
+SONS_V2 = {"etiquettes": "page", "badge": "bulle", "teinte": "souffle", "courbe": "souffle", "barres": "bulle",
+           "coches": "clic", "compteur": "basse", "titre": "souffle", "icone": "bulle", "jauge": "souffle",
+           "tampon": "basse", "surligneur": "souffle", "calendrier": "page"}
+# volume de chaque son doux, mesure pour qu'il reste 2 a 4 dB SOUS la voix (charte : jamais plus de +6 dB)
+VOLUMES_V2 = {"souffle": 0.32, "bulle": 0.28, "basse": 0.106, "cloche": 0.124, "page": 0.19, "clic": 0.26}
 
 def fabriquer_sfx():
     os.makedirs(os.path.join(PUBLIC, "sfx"), exist_ok=True)
@@ -99,12 +119,58 @@ def grouper(mots, max_mots=4, max_car=22):
     fermer()
     return groupes
 
+# ----------------------------------------------------------------------------- texte deja affiche en gros
+SYMBOLES = {"€": " euros ", "×": " fois ", "&": " et ", "%": " pour cent "}
+def textes_affiches(e):
+    """Textes ecrits en gros par un effet (ils ne doivent pas etre repetes dans les sous-titres)."""
+    T = []
+    ty = e["type"]
+    if ty == "etiquettes": T += [it.get("texte", "") for it in e.get("items", [])]
+    if ty in ("titre", "tampon", "surligneur", "accroche"): T += [e.get("texte", ""), e.get("titre", "")]
+    if ty == "compteur":
+        v = e.get("valeur", 0); ent = f"{int(v):,}".replace(",", " ") if float(v).is_integer() else str(v)
+        T += [f"{e.get('prefixe', '')}{ent}{e.get('suffixe', '')}"]
+    if ty == "barres": T += [it.get("label", "") for it in e.get("items", [])]
+    if ty == "jauge": T += [e.get("valeur_txt", ""), e.get("texte", "")]
+    if e.get("masquer_mots"): T += [e["masquer_mots"]]
+    out = set()
+    for x in T:
+        for k, v in SYMBOLES.items(): x = x.replace(k, v)
+        out |= {norm(w) for w in re.split(r"[\s\u00a0]+", x) if norm(w)}
+    return out
+
+def cacher_mots_affiches(mots, effets):
+    for e in effets:
+        if e.get("garder_sous_titres"): continue
+        mt = textes_affiches(e)
+        if not mt: continue
+        a, b = e.get("debut", 0) - 0.4, e.get("fin", e.get("debut", 0) + 1)
+        for m in mots:
+            if a <= m["debut"] <= b and norm(m["texte"]) in mt: m["cache"] = True
+
 # ----------------------------------------------------------------------------- sons par animation
-def sons_des_effets(effets):
+def sons_des_effets(effets, v2=False):
     S = []
-    add = lambda f, t, v: S.append({"fichier": f"sfx/{f}.wav", "debut": round(max(0, t), 3), "volume": v})
+    add = lambda f, t, v: S.append({"fichier": f"sfx/{f}.wav", "debut": round(max(0, t), 3),
+                                    "volume": VOLUMES_V2.get(f, v) if v2 else v})
     for e in effets:
         ty = e["type"]
+        if v2 and ty in SONS_V2 and e.get("son") is not False and not isinstance(e.get("son"), str):
+            n0 = len(S); son = SONS_V2[ty]
+            if ty == "etiquettes":
+                for i, it in enumerate(e.get("items", [])): add(son, e["debut"] + it.get("apparition", i * 0.15), 0.3)
+            elif ty == "coches":
+                for i, it in enumerate(e.get("items", [])): add(son, it.get("temps", e["debut"] + i * 0.5), 0.3)
+            elif ty == "barres":
+                for i, it in enumerate(e.get("items", [])): add(son, e["debut"] + it.get("apparition", 0.15 + i * 0.35), 0.3)
+            elif ty == "compteur": add(son, e["debut"] + e.get("duree_defilement", 0.9), 0.3)
+            elif ty == "jauge":
+                add(son, e["debut"], 0.3); add("cloche", e["debut"] + e.get("duree_remplissage", 1.2), 0.3)
+            elif ty == "tampon": add(son, e["debut"] + 0.12, 0.3)
+            else: add(son, e["debut"] - (0.1 if son == "souffle" else 0), 0.3)
+            if "volume_son" in e:
+                for x in S[n0:]: x["volume"] = e["volume_son"]
+            continue
         # "son": false -> aucun bruitage ; "son": "impact" -> seulement ce bruitage ; "volume_son" -> volume impose
         if e.get("son") is False: continue
         n0 = len(S)
@@ -161,7 +227,7 @@ def apercus(effets):
         elif ty == "carte": pts = [d + 0.6, (d + f) / 2 + 0.3, f - 0.1]
         elif ty == "zoom": pts = [d + 0.15, (d + f) / 2]
         elif ty == "fin": pts = [d + 0.3, d + 1.0]
-        elif ty in ("etiquettes", "coches", "barres", "courbe", "calendrier", "badge", "teinte"): pts = [d + 0.35, (d + f) / 2, f - 0.12]
+        elif ty in ("etiquettes", "coches", "barres", "courbe", "calendrier", "badge", "teinte", "jauge", "surligneur", "tampon"): pts = [d + 0.35, (d + f) / 2, f - 0.12]
         elif ty == "assombrir": pts = [d + 0.4]
         else: pts = [(d + f) / 2]
         for j, t in enumerate(pts): A.append({"nom": f"{nom}-{j + 1}", "temps": round(t, 3)})
@@ -205,9 +271,11 @@ def main():
         mots.append(m)
     v2 = "jaune" in couls
     mpg = re.findall(r"\d+", str(ch["sous_titres"]["mode_normal"].get("mots_par_groupe", "2 a 4")))
-    groupes = grouper(mots, max_mots=int(mpg[-1]) if mpg else 4)
-
     effets = fx["effets"]
+    cacher_mots_affiches(mots, effets)
+    mots_st = [m for m in mots if not m.get("cache")]      # mots du sous-titre (sans ceux deja affiches en gros)
+    groupes = grouper(mots_st, max_mots=int(mpg[-1]) if mpg else 4)
+
     for e in effets:   # les animations des cartes doivent tenir dans la duree de la carte
         if e["type"] == "carte":
             dispo = e["fin"] - e["debut"] - 0.25 - 0.35
@@ -266,12 +334,15 @@ def main():
             lisse[i] = lisse[i - 1] + (max(d, -3.0) if d < 0 else min(d, 0.6))
         vol = 10 ** (lisse / 20)
         if fin: vol[int(fin["debut"] * FPS):] *= np.linspace(1, 0, n - int(fin["debut"] * FPS)) ** 2
+        else:   # fondu de la musique sur la derniere seconde
+            k = int(1.0 * FPS); vol[-k:] *= np.linspace(1, 0, k) ** 2
         musique = {"fichier": "media/musique.wav", "volumes": [round(float(v), 5) for v in vol],
                    "info": {"voix_lufs": voix, "musique_lufs": mus, "gain_parole_db": round(g_parole, 1)}}
 
     props = {"fps": FPS, "duree": round(duree, 3), "largeur": 1080, "hauteur": 1920, "video": nomv, "dureeVideo": duree_video,
-             "theme": theme, "polices": polices, "mots": mots, "groupes": groupes, "effets": effets,
-             "coupes": fx.get("coupes", []), "chapitres": fx.get("chapitres", []), "sons": sons_des_effets(effets),
+             "theme": theme, "polices": polices, "mots": mots_st, "groupes": groupes, "effets": effets,
+             "coupes": fx.get("coupes", []), "chapitres": fx.get("chapitres", []), "sons": sons_des_effets(effets, v2),
+             "cadrages": fx.get("cadrages"), "teteY": fx.get("haut_de_tete_px"), "margeTete": fx.get("marge_tete_px", 80),
              "musique": musique, "apercus": apercus(effets),
              "ambiance": {"grain": fx.get("grain", 0.07), "vignette": fx.get("vignette", 0.35),
                           "etalonnage": fx.get("etalonnage", "contrast(1.07) saturate(0.9) brightness(1.02) sepia(0.06)")}}
