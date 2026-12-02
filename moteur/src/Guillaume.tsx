@@ -82,14 +82,27 @@ export const Barres: React.FC<{t: number; e: any; th: Theme}> = ({t, e, th}) => 
         const col = it.couleur === 'rouge' ? th.rouge : th.jaune;
         const x = x0 + i * (larg + 40);
         if (ts < 0) return null;
+        if (e.orientation === 'horizontale') {
+          // barres couchees, l'une sous l'autre (a placer sous les sous-titres : rien devant le visage)
+          const L = e.longueur ?? 780, y = (e.y ?? 0.6) * 1920 + i * (e.pas ?? 150);
+          return (
+            <div key={i} style={{position: 'absolute', left: x0, top: y, opacity: clamp(ts / 0.25), textShadow: th.ombre}}>
+              <div style={{whiteSpace: 'nowrap', marginBottom: 10}}>
+                <span style={{fontFamily: th.police.black, fontSize: 60, color: col}}>{it.label}</span>
+                {it.sous_label && <span style={{fontFamily: th.police.titre, fontSize: 36, color: '#FFFFFF', textTransform: 'uppercase', marginLeft: 18}}>{it.sous_label}</span>}
+              </div>
+              <div style={{width: Math.max(14, L * (it.valeur ?? 1) * p), height: 46, background: col, borderRadius: 23,
+                boxShadow: `0 0 34px ${col}88, ${OMBRE_CARTE}`}} />
+            </div>);
+        }
         return (
           <React.Fragment key={i}>
             <div style={{position: 'absolute', left: x, top: bas - h, width: larg, height: h, background: col, borderRadius: 18,
               boxShadow: `0 0 40px ${col}88, ${OMBRE_CARTE}`}} />
-            <div style={{position: 'absolute', left: x - 100, width: larg + 200, top: bas - h - 100, textAlign: 'center', whiteSpace: 'nowrap',
+            <div style={{position: 'absolute', left: x - 100, width: larg + 200, top: bas - h - 120, textAlign: 'center', whiteSpace: 'nowrap',
               opacity: clamp(ts / 0.3), textShadow: th.ombre}}>
-              <div style={{fontFamily: th.police.black, fontSize: 46, color: col, lineHeight: 1}}>{it.label}</div>
-              {it.sous_label && <div style={{fontFamily: th.police.titre, fontSize: 28, color: '#FFFFFF', textTransform: 'uppercase', marginTop: 4}}>{it.sous_label}</div>}
+              <div style={{fontFamily: th.police.black, fontSize: 62, color: col, lineHeight: 1}}>{it.label}</div>
+              {it.sous_label && <div style={{fontFamily: th.police.titre, fontSize: 36, color: '#FFFFFF', textTransform: 'uppercase', marginTop: 4}}>{it.sous_label}</div>}
             </div>
           </React.Fragment>);
       })}
@@ -169,4 +182,59 @@ export const Coches: React.FC<{t: number; e: any; th: Theme}> = ({t, e, th}) => 
 export const Assombrir: React.FC<{t: number; e: any}> = ({t, e}) => {
   const k = easeInOut(clamp((t - e.debut) / (e.duree ?? 0.35))) * (e.force ?? 0.5);
   return <AbsoluteFill style={{background: `rgba(20,0,10,${k})`}} />;
+};
+
+/* ============================== JAUGE (objectif qui se remplit, peut deborder) ==============================
+   e.texte (titre au-dessus), e.valeur_txt (chiffre affiche), e.remplissage (0..1.4), e.duree_remplissage, e.y */
+export const Jauge: React.FC<{t: number; e: any; th: Theme}> = ({t, e, th}) => {
+  const k = inOut(t, e.debut, e.fin, 0.3, 0.3);
+  const cible = e.remplissage ?? 1;
+  const p = easeInOut(clamp((t - e.debut - 0.25) / (e.duree_remplissage ?? 1.2))) * cible;
+  const L = 760, x0 = (W - L) / 2, y = (e.y ?? 0.62) * 1920;
+  const deborde = p > 1;
+  return (
+    <div style={{position: 'absolute', left: 0, top: y, width: W, opacity: k, transform: `translateY(${lerp(30, 0, k)}px)`}}>
+      <div style={{textAlign: 'center', fontFamily: th.police.titre, fontSize: 44, color: '#FFFFFF', textShadow: th.ombre,
+        textTransform: 'uppercase', letterSpacing: 1, marginBottom: 18}}>{e.texte}</div>
+      <div style={{position: 'relative', marginLeft: x0, width: L, height: 64, borderRadius: 32, background: 'rgba(0,0,0,0.45)',
+        border: '4px solid rgba(255,255,255,0.85)', boxShadow: OMBRE_CARTE, overflow: 'visible'}}>
+        <div style={{position: 'absolute', left: 4, top: 4, bottom: 4, borderRadius: 26, width: `calc(${Math.min(p, 1) * 100}% - 8px)`,
+          background: th.jaune, boxShadow: `0 0 30px ${th.jaune}aa`}} />
+        {deborde && <div style={{position: 'absolute', left: L - 4, top: -6, height: 76, borderRadius: 30,
+          width: (p - 1) * L, background: th.jaune, boxShadow: `0 0 40px ${th.jaune}`}} />}
+      </div>
+      <div style={{textAlign: 'center', fontFamily: th.police.black, fontSize: 84, color: th.jaune, textShadow: th.ombre,
+        marginTop: 14, opacity: clamp((t - e.debut - 0.4) / 0.3)}}>{e.valeur_txt}</div>
+    </div>);
+};
+
+/* ============================== TAMPON (s'imprime avec un petit choc) ============================== */
+export const Tampon: React.FC<{t: number; e: any; th: Theme}> = ({t, e, th}) => {
+  const ts = t - e.debut;
+  const a = clamp(ts / 0.14);
+  const choc = ts > 0.14 ? 1 + 0.05 * Math.exp(-(ts - 0.14) * 12) * Math.cos((ts - 0.14) * 40) : lerp(2.4, 1, easeIn(a));
+  const sortie = easeIn(clamp((t - (e.fin - 0.25)) / 0.25));
+  const col = e.couleur === 'rouge' ? th.rouge : th.jaune;
+  return (
+    <div style={{position: 'absolute', left: (e.x ?? 0.5) * W, top: (e.y ?? 0.44) * 1920, opacity: a * (1 - sortie),
+      transform: `translate(-50%,-50%) rotate(${e.rot ?? -10}deg) scale(${choc})`}}>
+      <div style={{border: `10px solid ${col}`, borderRadius: 22, padding: '14px 36px', fontFamily: th.police.black, fontSize: e.taille ?? 76,
+        color: col, textTransform: 'uppercase', whiteSpace: 'nowrap', letterSpacing: 2, background: 'rgba(0,0,0,0.25)',
+        textShadow: '0 4px 12px rgba(0,0,0,0.5)', boxShadow: '0 10px 30px rgba(0,0,0,0.35)'}}>{e.texte}</div>
+    </div>);
+};
+
+/* ============================== SURLIGNEUR (trait jaune qui passe sous le texte) ============================== */
+export const Surligneur: React.FC<{t: number; e: any; th: Theme}> = ({t, e, th}) => {
+  const k = inOut(t, e.debut, e.fin, 0.2, 0.25);
+  const p = easeOut(clamp((t - e.debut - 0.15) / 0.45));
+  return (
+    <div style={{position: 'absolute', top: (e.y ?? 0.44) * 1920, width: W, display: 'flex', justifyContent: 'center', opacity: k}}>
+      <div style={{position: 'relative', fontFamily: th.police.black, fontSize: e.taille ?? 92, color: '#FFFFFF', textTransform: 'uppercase',
+        textShadow: th.ombre, whiteSpace: 'nowrap', padding: '0 18px'}}>
+        <div style={{position: 'absolute', left: 0, bottom: '8%', height: '42%', width: `${p * 100}%`, background: th.jaune,
+          borderRadius: 10, transform: 'rotate(-1.5deg)', zIndex: 0}} />
+        <span style={{position: 'relative', zIndex: 1}}>{e.texte}</span>
+      </div>
+    </div>);
 };

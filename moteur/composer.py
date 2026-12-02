@@ -39,7 +39,27 @@ SFX = {
     "pop": "aevalsrc='0.8*sin(2*PI*(500+900*exp(-30*t))*t)*exp(-22*t)':d=0.25:s=48000",
     # tic : coche, frappe
     "tic": "aevalsrc='0.7*sin(2*PI*1800*t)*exp(-60*t)+0.3*(random(0)-0.5)*exp(-120*t)':d=0.08:s=48000",
+    # --- sons doux de la charte v2 ---
+    # souffle : air filtre, attaque et chute douces
+    "souffle": "anoisesrc=d=0.4:c=pink:a=0.9,bandpass=f=1600:width_type=o:w=1.6,lowpass=f=5000,"
+               "volume='pow(sin(PI*t/0.4),2)':eval=frame",
+    # clic : petit clic boise (coches)
+    "clic": "aevalsrc='0.55*sin(2*PI*1050*t)*exp(-95*t)+0.45*sin(2*PI*230*t)*exp(-45*t)':d=0.14:s=48000,lowpass=f=4000",
+    # bulle : petite note ronde qui monte un peu (apparition)
+    "bulle": "aevalsrc='0.5*sin(2*PI*(480*t+900*t*t))*sin(PI*min(t/0.12\\,1))*exp(-14*t)':d=0.22:s=48000,lowpass=f=2500",
+    # basse : coup sourd et rond (chiffres, tampon)
+    "basse": "aevalsrc='0.9*sin(2*PI*58*t)*exp(-6*t)*(1-exp(-150*t))+0.15*sin(2*PI*116*t)*exp(-9*t)':d=0.6:s=48000",
+    # cloche : carillon doux (objectif atteint)
+    "cloche": "aevalsrc='(0.3*sin(2*PI*660*t)*exp(-3*t)+0.2*sin(2*PI*990*t)*exp(-4*t)+0.1*sin(2*PI*1320*t)*exp(-5*t))*(1-exp(-60*t))':d=1.2:s=48000",
+    # page : froissement de papier tres court (etiquettes)
+    "page": "anoisesrc=d=0.18:c=white:a=0.8,highpass=f=1800,lowpass=f=7000,volume='exp(-28*t)':eval=frame",
 }
+# charte v2 : quel son pour quel effet (plus doux que pop / tic / montee)
+SONS_V2 = {"etiquettes": "page", "badge": "bulle", "teinte": "souffle", "courbe": "souffle", "barres": "bulle",
+           "coches": "clic", "compteur": "basse", "titre": "souffle", "icone": "bulle", "jauge": "souffle",
+           "tampon": "basse", "surligneur": "souffle", "calendrier": "page"}
+# volume de chaque son doux, mesure pour qu'il reste 2 a 4 dB SOUS la voix (charte : jamais plus de +6 dB)
+VOLUMES_V2 = {"souffle": 0.32, "bulle": 0.28, "basse": 0.106, "cloche": 0.124, "page": 0.19, "clic": 0.26}
 
 def fabriquer_sfx():
     os.makedirs(os.path.join(PUBLIC, "sfx"), exist_ok=True)
@@ -99,12 +119,128 @@ def grouper(mots, max_mots=4, max_car=22):
     fermer()
     return groupes
 
+# ----------------------------------------------------------------------------- texte deja affiche en gros
+SYMBOLES = {"€": " euros ", "×": " fois ", "&": " et ", "%": " pour cent "}
+def _jetons(x):
+    for k, v in SYMBOLES.items(): x = x.replace(k, v)
+    return [norm(w) for w in re.split(r"[\s\u00a0]+", x) if norm(w)]
+
+def textes_affiches(e):
+    """Expressions ecrites en gros par un effet (listes de mots normalises)."""
+    T = []
+    ty = e["type"]
+    if ty == "etiquettes": T += [it.get("texte", "") for it in e.get("items", [])]
+    if ty in ("titre", "tampon", "surligneur", "accroche"): T += [e.get("texte", ""), e.get("titre", "")]
+    if ty == "compteur":
+        v = e.get("valeur", 0); ent = f"{int(v):,}".replace(",", " ") if float(v).is_integer() else str(v)
+        T += [f"{e.get('prefixe', '')}{ent}{e.get('suffixe', '')}"]
+    if ty == "barres": T += [it.get("label", "") for it in e.get("items", [])]
+    if ty == "jauge": T += [e.get("valeur_txt", ""), e.get("texte", "")]
+    return [j for j in (_jetons(x) for x in T) if j]
+
+def cacher_mots_affiches(mots, effets):
+    """Retire des sous-titres une expression affichee en gros, seulement si elle est prononcee EN ENTIER et dans l'ordre
+    pendant l'effet (evite de cacher un petit mot isole comme « a » ou « de »). masquer_mots : mots retires un par un."""
+    for e in effets:
+        if e.get("garder_sous_titres"): continue
+        a, b = e.get("debut", 0) - 0.4, e.get("fin", e.get("debut", 0) + 1)
+        idx = [i for i, m in enumerate(mots) if a <= m["debut"] <= b]
+        nm = [norm(mots[i]["texte"]) for i in idx]
+        for expr in textes_affiches(e):
+            L = len(expr)
+            for k in range(len(nm) - L + 1):
+                if nm[k:k + L] == expr:
+                    for i in idx[k:k + L]: mots[i]["cache"] = True
+        for w in _jetons(e.get("masquer_mots", "")):
+            for i, n in zip(idx, nm):
+                if n == w: mots[i]["cache"] = True
+
+# ----------------------------------------------------------------------------- sous-titres en blocs (style Marketing-rapporte)
+def blocs_sous_titres(mots, st):
+    """Decoupe en lignes (1 a 3 mots) puis en blocs (1 a 3 lignes, une phrase). Lignes longues : fines et petites ;
+    lignes courtes : plus grandes ; ligne avec un mot cle : en gras, encore plus grande."""
+    cfg = st.get("blocs", {})
+    T = {"petit": cfg.get("taille_petite_px", 56), "moyen": cfg.get("taille_moyenne_px", 74), "fort": cfg.get("taille_forte_px", 92)}
+    P = {"petit": cfg.get("police_fine", "Figtree Regular"), "moyen": cfg.get("police_fine", "Figtree Regular"), "fort": cfg.get("police_forte", "Figtree Bold")}
+    DX = cfg.get("decalages_px", [0]) or [0]
+    PETITS = {"un", "une", "le", "la", "les", "l'", "de", "des", "du", "d'", "à", "au", "aux", "en", "et", "ou", "qui", "que",
+              "qu'", "pour", "sur", "par", "a", "on", "ce", "se", "son", "sa", "ses", "est", "c'est", "avec", "dans", "plus", "ça"}
+    lignes, cur = [], []
+    def fermer(reporter=False):
+        report = []
+        # ne jamais finir une ligne coupee par manque de place sur un petit mot : il passe a la ligne suivante
+        while reporter and len(cur) > 1 and norm(mots[cur[-1]]["texte"]) in PETITS:
+            report.insert(0, cur.pop())
+        if cur: lignes.append(list(cur))
+        cur.clear(); cur.extend(report)
+    for i, m in enumerate(mots):
+        if cur:
+            prev = mots[cur[-1]]
+            n_car = sum(len(mots[k]["texte"]) + 1 for k in cur) + len(m["texte"])
+            if m["debut"] - prev["fin"] > 0.35 or re.search(r"[,.;:!?…]\s*»?$", prev["texte"]) or m["cle"] or prev["cle"]:
+                fermer()
+            elif len(cur) >= 4 or n_car > 24:
+                fermer(reporter=True)
+        cur.append(i)
+    fermer()
+    # un mot seul en fin de phrase rejoint la ligne d'avant s'il y a la place (ex. « mois. »)
+    fus = []
+    for L in lignes:
+        if fus and len(L) == 1 and not mots[L[0]]["cle"] and not mots[fus[-1][-1]]["cle"] \
+                and mots[L[0]]["debut"] - mots[fus[-1][-1]]["fin"] < 0.35 \
+                and not re.search(r"[.!?…]\s*»?$", mots[fus[-1][-1]]["texte"]) \
+                and sum(len(mots[k]["texte"]) + 1 for k in fus[-1] + L) <= 26:
+            fus[-1] = fus[-1] + L
+        else:
+            fus.append(L)
+    lignes = fus
+    blocs, b = [], []
+    vie = cfg.get("vie_premiere_ligne_s", 1.0)
+    for li, L in enumerate(lignes):
+        if b:
+            prev = mots[b[-1][-1]]
+            # nouveau bloc : fin de phrase ou de proposition, pause, 3 lignes, ou premiere ligne dite depuis plus de 1 s
+            # (un sous-titre ne reste pas affiche quand on est passe a autre chose)
+            if (len(b) >= 3 or re.search(r"[.,;:!?…]\s*»?$", prev["texte"]) or mots[L[0]]["debut"] - prev["fin"] > 0.45
+                    or mots[L[0]]["debut"] - mots[b[0][-1]]["fin"] > vie):
+                blocs.append(b); b = []
+        b.append(L)
+    if b: blocs.append(b)
+    out = []
+    for B in blocs:
+        ls = []
+        for j, L in enumerate(B):
+            txt = " ".join(mots[k]["texte"] for k in L)
+            role = "fort" if any(mots[k]["cle"] for k in L) else ("moyen" if len(txt) <= 11 else "petit")
+            ls.append({"mots": L, "debut": mots[L[0]]["debut"], "taille": T[role], "police": P[role], "dx": DX[j % len(DX)], "role": role})
+        if len(ls) >= 2 and all(l["role"] == "petit" for l in ls):     # au moins une ligne mise en valeur par bloc
+            ls[-1]["taille"], ls[-1]["role"] = T["moyen"], "moyen"
+        out.append({"debut": ls[0]["debut"], "fin": mots[B[-1][-1]]["fin"], "lignes": ls})
+    return out
+
 # ----------------------------------------------------------------------------- sons par animation
-def sons_des_effets(effets):
+def sons_des_effets(effets, v2=False):
     S = []
-    add = lambda f, t, v: S.append({"fichier": f"sfx/{f}.wav", "debut": round(max(0, t), 3), "volume": v})
+    add = lambda f, t, v: S.append({"fichier": f"sfx/{f}.wav", "debut": round(max(0, t), 3),
+                                    "volume": VOLUMES_V2.get(f, v) if v2 else v})
     for e in effets:
         ty = e["type"]
+        if v2 and ty in SONS_V2 and e.get("son") is not False and not isinstance(e.get("son"), str):
+            n0 = len(S); son = SONS_V2[ty]
+            if ty == "etiquettes":
+                for i, it in enumerate(e.get("items", [])): add(son, e["debut"] + it.get("apparition", i * 0.15), 0.3)
+            elif ty == "coches":
+                for i, it in enumerate(e.get("items", [])): add(son, it.get("temps", e["debut"] + i * 0.5), 0.3)
+            elif ty == "barres":
+                for i, it in enumerate(e.get("items", [])): add(son, e["debut"] + it.get("apparition", 0.15 + i * 0.35), 0.3)
+            elif ty == "compteur": add(son, e["debut"] + e.get("duree_defilement", 0.9), 0.3)
+            elif ty == "jauge":
+                add(son, e["debut"], 0.3); add("cloche", e["debut"] + e.get("duree_remplissage", 1.2), 0.3)
+            elif ty == "tampon": add(son, e["debut"] + 0.12, 0.3)
+            else: add(son, e["debut"] - (0.1 if son == "souffle" else 0), 0.3)
+            if "volume_son" in e:
+                for x in S[n0:]: x["volume"] = e["volume_son"]
+            continue
         # "son": false -> aucun bruitage ; "son": "impact" -> seulement ce bruitage ; "volume_son" -> volume impose
         if e.get("son") is False: continue
         n0 = len(S)
@@ -161,7 +297,7 @@ def apercus(effets):
         elif ty == "carte": pts = [d + 0.6, (d + f) / 2 + 0.3, f - 0.1]
         elif ty == "zoom": pts = [d + 0.15, (d + f) / 2]
         elif ty == "fin": pts = [d + 0.3, d + 1.0]
-        elif ty in ("etiquettes", "coches", "barres", "courbe", "calendrier", "badge", "teinte"): pts = [d + 0.35, (d + f) / 2, f - 0.12]
+        elif ty in ("etiquettes", "coches", "barres", "courbe", "calendrier", "badge", "teinte", "jauge", "surligneur", "tampon"): pts = [d + 0.35, (d + f) / 2, f - 0.12]
         elif ty == "assombrir": pts = [d + 0.4]
         else: pts = [(d + f) / 2]
         for j, t in enumerate(pts): A.append({"nom": f"{nom}-{j + 1}", "temps": round(t, 3)})
@@ -197,17 +333,39 @@ def main():
     mots = []
     for w in tr["words"]:
         if w.get("type") != "word" or w["start"] >= fx.get("duree", 1e9): continue
-        txt = corriger(w["text"].strip(), ch)
+        txt = corriger(w["text"].replace("«", "").replace("»", "").strip(), ch)   # guillemets de la transcription retires
+        if not norm(txt):
+            if mots and re.search(r"[?!.,;:…]", txt): mots[-1]["texte"] += (" " if re.search(r"[?!:;]", txt) else "") + txt.strip()
+            continue
         n = norm(txt)
         m = {"texte": txt, "debut": round(w["start"], 3), "fin": round(w["end"], 3), "cle": n in cles}
         c = teinte_de(cles.get(n)) if n in cles else teinte_de(inline.get(n))
         if c: m["couleur"] = c
         mots.append(m)
+    # ponctuation du script valide recopiee sur la transcription (virgules, points) : les sous-titres
+    # s'arretent ainsi a la fin de chaque partie de phrase, meme si la transcription a oublie la virgule
+    if fx.get("script") and os.path.exists(chemin(fx["script"])):
+        brut = open(chemin(fx["script"]), encoding="utf-8").read()
+        brut = re.sub(r"«\s*", "«", brut); brut = re.sub(r"\s*»", "»", brut)          # guillemets colles a leur mot
+        brut = re.sub(r"[ \t]+([:;?!])", "\u00a0\\1", brut)                          # : ; ? ! colles au mot d'avant
+        sc = [w for w in re.split(r"[ \t\r\n]+", brut) if norm(w)]
+        sm = difflib.SequenceMatcher(None, [norm(w) for w in sc], [norm(m["texte"]) for m in mots], autojunk=False)
+        for tag, i1, i2, j1, j2 in sm.get_opcodes():
+            if tag != "equal": continue
+            for k in range(i2 - i1):
+                sw, m = sc[i1 + k], mots[j1 + k]
+                if sw.startswith("«") and not m["texte"].startswith("«"): m["texte"] = "« " + m["texte"]
+                p_ = re.search(r"[,.;:!?…]+", re.sub(r"^.*?(?=[\u00a0,.;:!?…»]*$)", "", sw))
+                if p_ and not re.search(r"[,.;:!?…]", m["texte"][-3:]):
+                    m["texte"] += (" " if p_.group(0)[0] in ":;!?" else "") + p_.group(0)
+                if sw.endswith("»") and not m["texte"].endswith("»"): m["texte"] += " »"
     v2 = "jaune" in couls
     mpg = re.findall(r"\d+", str(ch["sous_titres"]["mode_normal"].get("mots_par_groupe", "2 a 4")))
-    groupes = grouper(mots, max_mots=int(mpg[-1]) if mpg else 4)
-
     effets = fx["effets"]
+    cacher_mots_affiches(mots, effets)
+    mots_st = [m for m in mots if not m.get("cache")]      # mots du sous-titre (sans ceux deja affiches en gros)
+    groupes = grouper(mots_st, max_mots=int(mpg[-1]) if mpg else 4)
+
     for e in effets:   # les animations des cartes doivent tenir dans la duree de la carte
         if e["type"] == "carte":
             dispo = e["fin"] - e["debut"] - 0.25 - 0.35
@@ -241,6 +399,7 @@ def main():
              "ySousTitres": st["position"]["hauteur_px"]}
     polices = [{"famille": "Figtree Medium", "fichier": "polices/Figtree-Medium.ttf", "graisse": "400"},
                {"famille": "Figtree SemiBold", "fichier": "polices/Figtree-SemiBold.ttf", "graisse": "400"},
+               {"famille": "Figtree Bold", "fichier": "polices/Figtree-Bold.ttf", "graisse": "400"},
                {"famille": "Figtree Regular", "fichier": "polices/Figtree-Regular.ttf", "graisse": "400"},
                {"famille": "Figtree ExtraBold", "fichier": "polices/Figtree-ExtraBold.ttf", "graisse": "400"},
                {"famille": "Figtree Black", "fichier": "polices/Figtree-Black.ttf", "graisse": "400"}]
@@ -266,12 +425,16 @@ def main():
             lisse[i] = lisse[i - 1] + (max(d, -3.0) if d < 0 else min(d, 0.6))
         vol = 10 ** (lisse / 20)
         if fin: vol[int(fin["debut"] * FPS):] *= np.linspace(1, 0, n - int(fin["debut"] * FPS)) ** 2
+        else:   # fondu de la musique sur la derniere seconde
+            k = int(1.0 * FPS); vol[-k:] *= np.linspace(1, 0, k) ** 2
         musique = {"fichier": "media/musique.wav", "volumes": [round(float(v), 5) for v in vol],
                    "info": {"voix_lufs": voix, "musique_lufs": mus, "gain_parole_db": round(g_parole, 1)}}
 
     props = {"fps": FPS, "duree": round(duree, 3), "largeur": 1080, "hauteur": 1920, "video": nomv, "dureeVideo": duree_video,
-             "theme": theme, "polices": polices, "mots": mots, "groupes": groupes, "effets": effets,
-             "coupes": fx.get("coupes", []), "chapitres": fx.get("chapitres", []), "sons": sons_des_effets(effets),
+             "theme": theme, "polices": polices, "mots": mots_st, "groupes": groupes,
+             "blocs": blocs_sous_titres(mots_st, st) if st.get("style") == "blocs" else None, "effets": effets,
+             "coupes": fx.get("coupes", []), "chapitres": fx.get("chapitres", []), "sons": sons_des_effets(effets, v2),
+             "cadrages": fx.get("cadrages"), "teteY": fx.get("haut_de_tete_px"), "margeTete": fx.get("marge_tete_px", 80),
              "musique": musique, "apercus": apercus(effets),
              "ambiance": {"grain": fx.get("grain", 0.07), "vignette": fx.get("vignette", 0.35),
                           "etalonnage": fx.get("etalonnage", "contrast(1.07) saturate(0.9) brightness(1.02) sepia(0.06)")}}
