@@ -139,10 +139,15 @@
     0
    ],
    "mots_par_ligne": "1 a 3",
-   "lignes_par_bloc": "1 a 3 (une phrase)",
+   "lignes_par_bloc": "1 ou 2 (phrases courtes)",
    "alignement": "toutes les lignes centrees (pas de decalage)",
-   "duree_de_vie": "un bloc = une partie de phrase : il s'efface des que l'idee est dite (ponctuation, pause, ou 1 s apres la fin de sa premiere ligne)"
-  }
+   "duree_de_vie": "un bloc = une partie de phrase : il s'efface des que l'idee est dite (ponctuation, pause, ou 1 s apres la fin de sa premiere ligne)",
+   "max_mots_ligne": 3,
+   "max_car_ligne": 20,
+   "max_lignes_bloc": 2
+  },
+  "cacher_mots_animes": false,
+  "regle_mots_animes": "TOUT est sous-titre, meme les mots affiches en gros par une animation (decision du 09/12/2026)"
  },
  "titres_et_chiffres": {
   "style": "etiquettes : cartes arrondies inclinees (blanches ou jaunes) avec ombre, texte Figtree ExtraBold MAJUSCULES noir ; peuvent etre barrees d'un trait rouge",

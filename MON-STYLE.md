@@ -23,15 +23,15 @@
 
 ## Sous-titres (comme la vidéo « Marketing-rapporte »)
 - **Par lignes entières, jamais mot par mot** : chaque ligne apparaît d'un coup, en passant du flou au net.
-- **1 à 3 lignes** empilées, **toutes centrées** ; chaque partie de phrase s'efface **dès qu'elle est dite**.
+- **1 ou 2 lignes courtes** (3 mots maximum par ligne), **toutes centrées** ; chaque partie de phrase s'efface **dès qu'elle est dite**.
 - La ponctuation et les **guillemets** du script sont affichés (ex. : « Est-ce qu'on… ? »).
 - **Figtree** : fine et petite pour les lignes longues, plus grande pour les lignes courtes, **en gras** pour les mots forts (qui peuvent être en jaune).
 - Blancs, ombre noire floue, **sous la poitrine** (1160 px du haut).
-- Ce qui est déjà écrit en gros à l'écran n'est pas répété.
+- **Tout est sous-titré**, même les mots écrits en gros par une animation.
 
 ## Animations (une toutes les 2 à 3 secondes, chacune visible au moins 2 s)
 - **Jamais deux fois de suite le même style** : alterner étiquettes, compteurs, jauge, tampon, surligneur, icônes, graphiques.
-- Ce qui est écrit en gros n'est **pas répété en sous-titre**.
+- Les mots écrits en gros par une animation **restent aussi en sous-titre**.
 - **Étiquettes** : cartes blanches ou jaunes, arrondies, inclinées, avec ombre. Elles peuvent être **barrées d'un trait rouge**.
 - **Badge** en haut (ex. « CAS CLIENT »).
 - **Graphiques** : barres (jaune / rouge), courbe néon jaune qui se dessine, calendrier.

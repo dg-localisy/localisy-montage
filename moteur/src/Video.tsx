@@ -105,7 +105,7 @@ export const Video: React.FC<Props> = (p) => {
     filter: `${p.ambiance.etalonnage} blur(${(flouZoom + kt * 26).toFixed(2)}px) brightness(${lerp(1, 0.62, kt) * glb})${flouPano > 0.5 ? ' url(#pano)' : ''}`,
   };
 
-  const masquerST = actifs(p.effets, 'accroche', t).length > 0 || actifs(p.effets, 'coches', t).length > 0 || kt > 0.05 || (fin && t >= fin.debut);
+  const masquerST = actifs(p.effets, 'accroche', t).length > 0 || kt > 0.05 || (fin && t >= fin.debut);
   const yST = lerp(th.ySousTitres, 1035, kc);
 
   return (
