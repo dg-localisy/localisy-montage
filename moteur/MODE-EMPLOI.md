@@ -62,16 +62,16 @@ Le rendu utilise le Chromium déjà installé dans l'environnement. S'il plante 
 - `tampon` : `debut`, `fin`, `texte`, `x`, `y`, `rot`, `couleur`, `taille`
 - `surligneur` : `debut`, `fin`, `texte`, `y`, `taille`
 - `barres` : `"orientation": "horizontale"` (barres couchées l'une sous l'autre, `longueur`, `pas`)
-- Sous-titres : les mots déjà écrits en gros par un effet sont retirés automatiquement ; `masquer_mots` ajoute des mots à retirer, `garder_sous_titres: true` désactive.
+- Sous-titres : depuis le 09/12/2026, **tout est sous-titré** (charte `sous_titres.cacher_mots_animes: false`). Mettre `true` dans la charte pour retirer à nouveau les mots écrits en gros (`masquer_mots`, `garder_sous_titres` ne servent alors qu'avec ce réglage).
 - Cadrage : `haut_de_tete_px` (haut du crâne dans l'image, ex. 285) et `marge_tete_px` protègent la tête ; `cadrages` remplace la liste des cadrages.
 - Sons doux de la charte v2 (page, clic, bulle, souffle, basse, cloche), volumes réglés dans `composer.py` (`VOLUMES_V2`).
 
 ## Sous-titres en blocs (02/12/2026, style de la vidéo « Marketing-rapporte »)
 - Activés par `sous_titres.style = "blocs"` dans `ma-charte.json` (réglages dans `sous_titres.blocs`).
-- Chaque ligne (1 à 4 mots) apparaît d'un coup, du flou au net ; 1 à 3 lignes s'empilent ; le bloc s'efface en fin de phrase.
+- Chaque ligne (1 à 3 mots, 20 caractères max) apparaît d'un coup, du flou au net ; 1 ou 2 lignes s'empilent ; le bloc s'efface en fin de phrase. Réglages : `max_mots_ligne`, `max_car_ligne`, `max_lignes_bloc` dans `sous_titres.blocs` de la charte. Les sous-titres restent visibles pendant les coches.
 - Tailles : ligne longue fine et petite, ligne courte plus grande, ligne avec un mot de `mots_cles` en gras (Figtree Bold) et la plus grande.
 - Une ligne ne se termine jamais sur un petit mot (un, le, de, à…) ; un mot seul en fin de phrase rejoint la ligne précédente.
-- Masquage des doublons : une expression écrite en gros n'est retirée des sous-titres que si elle est prononcée en entier et dans l'ordre.
+- (Si `cacher_mots_animes` est activé) Masquage des doublons : une expression écrite en gros n'est retirée des sous-titres que si elle est prononcée en entier et dans l'ordre.
 
 ## Ponctuation, guillemets et durée des sous-titres (02/12/2026)
 - `"script": "chemin/vers/script.txt"` dans effets.json : la ponctuation et les guillemets « » du script validé sont recopiés sur la transcription (la transcription automatique les oublie souvent).
@@ -87,3 +87,8 @@ Le rendu utilise le Chromium déjà installé dans l'environnement. S'il plante 
 - 3 à 5 risers par vidéo suffisent, placés avant les moments forts. Les mettre partout les rend agaçants.
 - Pour améliorer une vidéo avant le montage (léger débruitage, netteté, voix plus claire) :
   `ffmpeg -i derush.mp4 -vf "hqdn3d=1.5:1.5:3:3,unsharp=5:5:0.55:5:5:0,eq=contrast=1.03:saturation=0.97" -af "highpass=f=75,afftdn=nr=10:nf=-50,equalizer=f=250:t=q:w=1.2:g=-1.5,equalizer=f=3200:t=q:w=1.5:g=2,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=2" -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -c:a aac -b:a 256k video_hq.mp4`
+
+## Peu de vignettes, plus de mouvement (09/12/2026)
+- 3 vignettes maximum par vidéo (étiquettes, tampons, surligneurs).
+- Sur chaque changement de plan, alterner `{"type": "transition", "style": "panoramique", "temps": T, "son": false}` (glissé avec flou) et `"style": "lumiere"` (balayage de lumière), avec `{"type": "son", "fichier": "whoosh_court", "temps": T - 0.18}`.
+- Compléter avec zooms secs, risers, courbe, jauge, barres, coches, teinte et flash. **Ne pas utiliser l'effet `icone`** (pictogrammes refusés le 09/12/2026). Exemple : `Marketing_rapporte/montage/effets.json` (v5).

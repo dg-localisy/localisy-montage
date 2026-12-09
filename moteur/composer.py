@@ -202,7 +202,7 @@ def blocs_sous_titres(mots, st):
             n_car = sum(len(mots[k]["texte"]) + 1 for k in cur) + len(m["texte"])
             if m["debut"] - prev["fin"] > 0.35 or re.search(r"[,.;:!?…]\s*»?$", prev["texte"]) or m["cle"] or prev["cle"]:
                 fermer()
-            elif len(cur) >= 4 or n_car > 24:
+            elif len(cur) >= cfg.get("max_mots_ligne", 3) or n_car > cfg.get("max_car_ligne", 20):
                 fermer(reporter=True)
         cur.append(i)
     fermer()
@@ -212,7 +212,8 @@ def blocs_sous_titres(mots, st):
         if fus and len(L) == 1 and not mots[L[0]]["cle"] and not mots[fus[-1][-1]]["cle"] \
                 and mots[L[0]]["debut"] - mots[fus[-1][-1]]["fin"] < 0.35 \
                 and not re.search(r"[.!?…]\s*»?$", mots[fus[-1][-1]]["texte"]) \
-                and sum(len(mots[k]["texte"]) + 1 for k in fus[-1] + L) <= 26:
+                and len(fus[-1]) < cfg.get("max_mots_ligne", 3) \
+                and sum(len(mots[k]["texte"]) + 1 for k in fus[-1] + L) <= cfg.get("max_car_ligne", 20) + 2:
             fus[-1] = fus[-1] + L
         else:
             fus.append(L)
@@ -224,7 +225,7 @@ def blocs_sous_titres(mots, st):
             prev = mots[b[-1][-1]]
             # nouveau bloc : fin de phrase ou de proposition, pause, 3 lignes, ou premiere ligne dite depuis plus de 1 s
             # (un sous-titre ne reste pas affiche quand on est passe a autre chose)
-            if (len(b) >= 3 or re.search(r"[.,;:!?…]\s*»?$", prev["texte"]) or mots[L[0]]["debut"] - prev["fin"] > 0.45
+            if (len(b) >= cfg.get("max_lignes_bloc", 2) or re.search(r"[.,;:!?…]\s*»?$", prev["texte"]) or mots[L[0]]["debut"] - prev["fin"] > 0.45
                     or mots[L[0]]["debut"] - mots[b[0][-1]]["fin"] > vie):
                 blocs.append(b); b = []
         b.append(L)
@@ -394,7 +395,8 @@ def main():
     mpg = re.findall(r"\d+", str(ch["sous_titres"]["mode_normal"].get("mots_par_groupe", "2 a 4")))
     effets = fx["effets"]
     deplier_dynamisme(effets)
-    cacher_mots_affiches(mots, effets)
+    # charte (09/12/2026) : tout est sous-titre, meme les mots affiches en gros par une animation
+    if ch["sous_titres"].get("cacher_mots_animes", False): cacher_mots_affiches(mots, effets)
     mots_st = [m for m in mots if not m.get("cache")]      # mots du sous-titre (sans ceux deja affiches en gros)
     groupes = grouper(mots_st, max_mots=int(mpg[-1]) if mpg else 4)
 

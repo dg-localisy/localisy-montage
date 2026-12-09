@@ -98,8 +98,8 @@
   "contour": "aucun",
   "position": {
    "ancrage": "centre horizontal",
-   "hauteur_px": 1160,
-   "description": "sous la poitrine, au-dessus de la zone des boutons (abaisse le 01/12/2026 a la demande de l'utilisatrice)"
+   "hauteur_px": 1300,
+   "description": "bas de l'image (y = 1300), sous les animations, au-dessus de la zone des boutons (abaisse le 01/12 puis le 09/12/2026 a la demande de l'utilisatrice)"
   },
   "apparition": "PAR LIGNES ENTIERES (jamais mot par mot) : chaque ligne apparait d'un coup, du flou au net (0,12 s), quand on commence a la dire ; 1 a 3 lignes s'empilent, legerement decalees ; le bloc s'efface (net -> flou) a la fin de la phrase",
   "mode_normal": {
@@ -139,10 +139,15 @@
     0
    ],
    "mots_par_ligne": "1 a 3",
-   "lignes_par_bloc": "1 a 3 (une phrase)",
+   "lignes_par_bloc": "1 ou 2 (phrases courtes)",
    "alignement": "toutes les lignes centrees (pas de decalage)",
-   "duree_de_vie": "un bloc = une partie de phrase : il s'efface des que l'idee est dite (ponctuation, pause, ou 1 s apres la fin de sa premiere ligne)"
-  }
+   "duree_de_vie": "un bloc = une partie de phrase : il s'efface des que l'idee est dite (ponctuation, pause, ou 1 s apres la fin de sa premiere ligne)",
+   "max_mots_ligne": 3,
+   "max_car_ligne": 20,
+   "max_lignes_bloc": 2
+  },
+  "cacher_mots_animes": false,
+  "regle_mots_animes": "TOUT est sous-titre, meme les mots affiches en gros par une animation (decision du 09/12/2026)"
  },
  "titres_et_chiffres": {
   "style": "etiquettes : cartes arrondies inclinees (blanches ou jaunes) avec ombre, texte Figtree ExtraBold MAJUSCULES noir ; peuvent etre barrees d'un trait rouge",
@@ -168,9 +173,12 @@
   "punch_in": "zoom sec a 110% sur les phrases cles",
   "inserts_visuels": "frequents (captures, chiffres) pour relancer l'attention",
   "variante_linkedin": "meme montage mais plans de 3 a 5 s, moins de punch-in",
-  "variete": "ne pas enchainer deux fois le meme type d'animation ; varier etiquettes, compteurs, jauge, tampon, surligneur, icones, graphiques",
+  "variete": "varier les effets : jamais deux fois de suite le meme style, et chaque style au maximum 3 a 4 fois par video (etiquettes, surligneur, tampon, icone, courbe, jauge, barres, coches, teinte, zoom...)",
   "cadrage": "la tete ne doit jamais etre coupee : renseigner haut_de_tete_px dans effets.json (protection automatique), cadrages doux (110 % max)",
-  "dynamisme": "3 a 5 risers par video, avant les moments forts (accroche, revelation, chiffre, conclusion) : la camera avance doucement pendant la montee, puis impact + petite secousse ou flash leger. Video amelioree avant le montage (debruitage leger, nettete, voix egalisee et compressee)."
+  "dynamisme": "3 a 5 risers par video, avant les moments forts (accroche, revelation, chiffre, conclusion) : la camera avance doucement pendant la montee, puis impact + petite secousse ou flash leger. Video amelioree avant le montage (debruitage leger, nettete, voix egalisee et compressee).",
+  "placement": "rien sur le visage : toutes les animations dans la bande entre le menton et les sous-titres (environ y = 0,50 a 0,63 de la hauteur, soit 960 a 1220 px), sous-titres a 1300 px ; verifier chaque apercu",
+  "vignettes": "3 vignettes maximum par video (etiquettes, tampons, surligneurs = cadres de texte) ; le reste en animations de mouvement : transitions glissees (panoramique) et balayages de lumiere sur les changements de plan, zooms secs, risers, courbe, jauge, barres, coches, teinte, flash (decision du 09/12/2026)",
+  "pictogrammes": "AUCUN pictogramme ni icone (effet icone interdit, decision du 09/12/2026)"
  },
  "transitions": {
   "coupes_seches_pourcentage": 80,
