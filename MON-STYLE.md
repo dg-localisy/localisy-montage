@@ -43,7 +43,7 @@
 ## Son
 - La voix d'abord.
 - **Musique** de fond permanente, environ **10 dB sous la voix**.
-- **Bruitages doux** (froissement de papier, clic boisé, bulle, souffle, basse sourde, cloche), 2 à 4 dB sous la voix. Plus de pop, tic ni montée.
+- **Bruitages doux** (froissement de papier, clic boisé, bulle, souffle, basse sourde, cloche), 2 à 4 dB sous la voix. Plus de pop ni tic. **Risers doux** (son qui monte) autorisés avant les moments forts, 3 à 5 par vidéo, suivis d'un impact sourd, d'une petite secousse ou d'un flash léger. Whoosh court sur les changements de plan.
 - Volume final : **-14 LUFS** (pic max -1 dB).
 
 ## Début et fin

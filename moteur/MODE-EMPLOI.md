@@ -78,3 +78,12 @@ Le rendu utilise le Chromium déjà installé dans l'environnement. S'il plante 
 - Un bloc de sous-titres s'arrête à chaque virgule ou fin de phrase, après une pause, ou 1 s après la fin de sa première ligne (`sous_titres.blocs.vie_premiere_ligne_s`).
 - Toutes les lignes sont centrées (`decalages_px: [0]`).
 - Fin de vidéo : plus d'étiquette ni d'image figée par défaut ; la vidéo s'arrête sur le dernier mot.
+
+## Dynamisme : riser, impact, secousse, flash (09/12/2026, retours sur « Marketing rapporte »)
+- `{"type": "riser", "fin": 33.32, "duree": 1.6, "impact": true, "flash": 0.4, "secousse": true}` : un son doux qui monte **jusqu'au moment `fin`** (le mot fort), pendant que la caméra avance doucement (+5 %, `poussee` pour changer, `"pousser": false` pour l'enlever). À `fin` : impact sourd (`"impact": false` pour l'enlever), flash blanc léger (`flash` : true ou une force entre 0 et 1) et petite secousse de l'image (`secousse`). Le flash et la secousse sont facultatifs.
+- `{"type": "secousse", "debut": 10, "fin": 10.35, "force": 18}` et `{"type": "flash", "temps": 10, "force": 0.4}` existent aussi seuls.
+- `{"type": "son", "fichier": "whoosh_court", "temps": 3.8}` : n'importe quel bruitage à un instant précis (`volume` facultatif). Bruitages ajoutés : `riser`, `impact_doux`, `whoosh_court`.
+- Volumes mesurés : riser 0,13, impact 0,12, whoosh court 0,42 (sous la voix).
+- 3 à 5 risers par vidéo suffisent, placés avant les moments forts. Les mettre partout les rend agaçants.
+- Pour améliorer une vidéo avant le montage (léger débruitage, netteté, voix plus claire) :
+  `ffmpeg -i derush.mp4 -vf "hqdn3d=1.5:1.5:3:3,unsharp=5:5:0.55:5:5:0,eq=contrast=1.03:saturation=0.97" -af "highpass=f=75,afftdn=nr=10:nf=-50,equalizer=f=250:t=q:w=1.2:g=-1.5,equalizer=f=3200:t=q:w=1.5:g=2,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=2" -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -c:a aac -b:a 256k video_hq.mp4`

@@ -1,233 +1,236 @@
 {
-  "marque": "LOCALISY",
-  "version": "2.0",
-  "date": "2026-12-01",
-  "famille_de_style": "Dynamique colore (style de Guillaume, video de reference ERREURCOMMISEV2)",
-  "video_de_reference": "ERREURCOMMISEV2 (montage de Guillaume, directeur de l'agence) - remplace le style noir et blanc v1",
-  "plateformes": {
-    "prioritaire": "Instagram",
-    "autres": [
-      "TikTok",
-      "Facebook",
-      "LinkedIn"
-    ],
-    "format": {
-      "largeur": 1080,
-      "hauteur": 1920,
-      "ratio": "9:16",
-      "images_par_seconde": "identique a la source (25 ou 30)"
-    },
-    "zones_a_eviter_px": {
-      "haut": 220,
-      "bas": 420,
-      "droite": 140,
-      "note": "boutons et legendes Instagram / TikTok"
-    }
+ "marque": "LOCALISY",
+ "version": "2.0",
+ "date": "2026-12-01",
+ "famille_de_style": "Dynamique colore (style de Guillaume, video de reference ERREURCOMMISEV2)",
+ "video_de_reference": "ERREURCOMMISEV2 (montage de Guillaume, directeur de l'agence) - remplace le style noir et blanc v1",
+ "plateformes": {
+  "prioritaire": "Instagram",
+  "autres": [
+   "TikTok",
+   "Facebook",
+   "LinkedIn"
+  ],
+  "format": {
+   "largeur": 1080,
+   "hauteur": 1920,
+   "ratio": "9:16",
+   "images_par_seconde": "identique a la source (25 ou 30)"
   },
-  "couleurs": {
-    "noir": "#000000",
-    "blanc": "#FFFFFF",
-    "orange": "#FF4D00",
-    "jaune": "#F8D000",
-    "rouge": "#E8202A",
-    "rouge_fonce_teinte": "#6E0010",
-    "regle": "Video : blanc pour le texte courant, JAUNE pour les mots positifs / resultats / solutions, ROUGE pour les mots negatifs (zero, peu, echec, insatisfaisant). Orange #FF4D00 toujours reserve aux supports hors video.",
-    "couleur_texte_video": "#FFFFFF",
-    "couleur_ombre": "#000000",
-    "accent_video": "#FFFFFF",
-    "accent_video_note": "Le mot actif n'est plus mis en valeur par une couleur : tous les mots du sous-titre sont blancs ; seuls les mots cles sont colores (jaune ou rouge)."
+  "zones_a_eviter_px": {
+   "haut": 220,
+   "bas": 420,
+   "droite": 140,
+   "note": "boutons et legendes Instagram / TikTok"
+  }
+ },
+ "couleurs": {
+  "noir": "#000000",
+  "blanc": "#FFFFFF",
+  "orange": "#FF4D00",
+  "jaune": "#F8D000",
+  "rouge": "#E8202A",
+  "rouge_fonce_teinte": "#6E0010",
+  "regle": "Video : blanc pour le texte courant, JAUNE pour les mots positifs / resultats / solutions, ROUGE pour les mots negatifs (zero, peu, echec, insatisfaisant). Orange #FF4D00 toujours reserve aux supports hors video.",
+  "couleur_texte_video": "#FFFFFF",
+  "couleur_ombre": "#000000",
+  "accent_video": "#FFFFFF",
+  "accent_video_note": "Le mot actif n'est plus mis en valeur par une couleur : tous les mots du sous-titre sont blancs ; seuls les mots cles sont colores (jaune ou rouge)."
+ },
+ "polices": {
+  "dossier": "polices/",
+  "licence": "SIL Open Font License (usage commercial autorise)",
+  "fichiers": [
+   {
+    "fichier": "Figtree-Regular.ttf",
+    "nom_interne_famille": "Figtree",
+    "nom_complet": "Figtree Regular",
+    "postscript": "Figtree-Regular",
+    "usage": "petits mots du mode mot fort"
+   },
+   {
+    "fichier": "Figtree-Medium.ttf",
+    "nom_interne_famille": "Figtree Medium",
+    "nom_complet": "Figtree Medium",
+    "postscript": "Figtree-Medium",
+    "usage": "sous-titres mode normal"
+   },
+   {
+    "fichier": "Figtree-SemiBold.ttf",
+    "nom_interne_famille": "Figtree SemiBold",
+    "nom_complet": "Figtree SemiBold",
+    "postscript": "Figtree-SemiBold",
+    "usage": "textes secondaires"
+   },
+   {
+    "fichier": "Figtree-Bold.ttf",
+    "nom_interne_famille": "Figtree",
+    "nom_complet": "Figtree Bold",
+    "postscript": "Figtree-Bold",
+    "usage": "chiffres"
+   },
+   {
+    "fichier": "Figtree-ExtraBold.ttf",
+    "nom_interne_famille": "Figtree ExtraBold",
+    "nom_complet": "Figtree ExtraBold",
+    "postscript": "Figtree-ExtraBold",
+    "usage": "mot fort et grands titres"
+   },
+   {
+    "fichier": "Figtree-Black.ttf",
+    "nom_interne_famille": "Figtree Black",
+    "nom_complet": "Figtree Black",
+    "postscript": "Figtree-Black",
+    "usage": "tres grands chiffres si besoin"
+   }
+  ]
+ },
+ "sous_titres": {
+  "reference": "style de Guillaume (ERREURCOMMISEV2)",
+  "couleur": "#FFFFFF ; mots cles en jaune #F8D000 (positif) ou rouge #E8202A (negatif)",
+  "ombre": {
+   "couleur": "#000000",
+   "opacite": 0.9,
+   "decalage_x_px": 3,
+   "decalage_y_px": 7,
+   "flou_px": 8
   },
-  "polices": {
-    "dossier": "polices/",
-    "licence": "SIL Open Font License (usage commercial autorise)",
-    "fichiers": [
-      {
-        "fichier": "Figtree-Regular.ttf",
-        "nom_interne_famille": "Figtree",
-        "nom_complet": "Figtree Regular",
-        "postscript": "Figtree-Regular",
-        "usage": "petits mots du mode mot fort"
-      },
-      {
-        "fichier": "Figtree-Medium.ttf",
-        "nom_interne_famille": "Figtree Medium",
-        "nom_complet": "Figtree Medium",
-        "postscript": "Figtree-Medium",
-        "usage": "sous-titres mode normal"
-      },
-      {
-        "fichier": "Figtree-SemiBold.ttf",
-        "nom_interne_famille": "Figtree SemiBold",
-        "nom_complet": "Figtree SemiBold",
-        "postscript": "Figtree-SemiBold",
-        "usage": "textes secondaires"
-      },
-      {
-        "fichier": "Figtree-Bold.ttf",
-        "nom_interne_famille": "Figtree",
-        "nom_complet": "Figtree Bold",
-        "postscript": "Figtree-Bold",
-        "usage": "chiffres"
-      },
-      {
-        "fichier": "Figtree-ExtraBold.ttf",
-        "nom_interne_famille": "Figtree ExtraBold",
-        "nom_complet": "Figtree ExtraBold",
-        "postscript": "Figtree-ExtraBold",
-        "usage": "mot fort et grands titres"
-      },
-      {
-        "fichier": "Figtree-Black.ttf",
-        "nom_interne_famille": "Figtree Black",
-        "nom_complet": "Figtree Black",
-        "postscript": "Figtree-Black",
-        "usage": "tres grands chiffres si besoin"
-      }
-    ]
+  "contour": "aucun",
+  "position": {
+   "ancrage": "centre horizontal",
+   "hauteur_px": 1160,
+   "description": "sous la poitrine, au-dessus de la zone des boutons (abaisse le 01/12/2026 a la demande de l'utilisatrice)"
   },
-  "sous_titres": {
-    "reference": "style de Guillaume (ERREURCOMMISEV2)",
-    "couleur": "#FFFFFF ; mots cles en jaune #F8D000 (positif) ou rouge #E8202A (negatif)",
-    "ombre": {
-      "couleur": "#000000",
-      "opacite": 0.9,
-      "decalage_x_px": 3,
-      "decalage_y_px": 7,
-      "flou_px": 8
-    },
-    "contour": "aucun",
-    "position": {
-      "ancrage": "centre horizontal",
-      "hauteur_px": 1160,
-      "description": "sous la poitrine, au-dessus de la zone des boutons (abaisse le 01/12/2026 a la demande de l'utilisatrice)"
-    },
-    "apparition": "PAR LIGNES ENTIERES (jamais mot par mot) : chaque ligne apparait d'un coup, du flou au net (0,12 s), quand on commence a la dire ; 1 a 3 lignes s'empilent, legerement decalees ; le bloc s'efface (net -> flou) a la fin de la phrase",
-    "mode_normal": {
-      "police": "Figtree SemiBold",
-      "taille_px": 74,
-      "mots_par_groupe": "1 a 3",
-      "lignes": 1,
-      "mot_colore_dans_la_ligne": "un mot cle peut etre colore (jaune/rouge) sans changer de mode"
-    },
-    "mode_mot_fort": {
-      "quand": "resultat, chiffre, mot choc - environ 1 phrase sur 4",
-      "disposition": "EMPILE ET CENTRE (plus d'escalier) : petits mots au-dessus en majuscules, mot fort en dessous tres grand, en majuscules, colore",
-      "petits_mots": {
-        "police": "Figtree ExtraBold",
-        "taille_px": 46,
-        "casse": "MAJUSCULES",
-        "couleur": "#FFFFFF"
-      },
-      "mot_fort": {
-        "police": "Figtree Black",
-        "taille_px": 150,
-        "casse": "MAJUSCULES",
-        "couleur": "jaune ou rouge"
-      }
-    },
-    "doublons": "un mot deja affiche en gros (etiquette, compteur, titre, jauge, tampon, barres) n'est PAS repete en sous-titre (automatique)",
-    "style": "blocs",
-    "reference_apparition": "video Marketing-rapporte (dossier Podcast interne)",
-    "blocs": {
-      "police_fine": "Figtree Regular",
-      "police_forte": "Figtree Bold",
-      "taille_petite_px": 56,
-      "taille_moyenne_px": 74,
-      "taille_forte_px": 92,
-      "regle_tailles": "ligne longue (plus de 11 caracteres) : fine et petite ; ligne courte : fine et plus grande ; ligne avec un mot cle : en gras et la plus grande",
-      "decalages_px": [
-        0
-      ],
-      "mots_par_ligne": "1 a 3",
-      "lignes_par_bloc": "1 a 3 (une phrase)",
-      "alignement": "toutes les lignes centrees (pas de decalage)",
-      "duree_de_vie": "un bloc = une partie de phrase : il s'efface des que l'idee est dite (ponctuation, pause, ou 1 s apres la fin de sa premiere ligne)"
-    }
+  "apparition": "PAR LIGNES ENTIERES (jamais mot par mot) : chaque ligne apparait d'un coup, du flou au net (0,12 s), quand on commence a la dire ; 1 a 3 lignes s'empilent, legerement decalees ; le bloc s'efface (net -> flou) a la fin de la phrase",
+  "mode_normal": {
+   "police": "Figtree SemiBold",
+   "taille_px": 74,
+   "mots_par_groupe": "1 a 3",
+   "lignes": 1,
+   "mot_colore_dans_la_ligne": "un mot cle peut etre colore (jaune/rouge) sans changer de mode"
   },
-  "titres_et_chiffres": {
-    "style": "etiquettes : cartes arrondies inclinees (blanches ou jaunes) avec ombre, texte Figtree ExtraBold MAJUSCULES noir ; peuvent etre barrees d'un trait rouge",
-    "police": "Figtree ExtraBold / Black",
-    "couleur": "chiffres en jaune",
-    "chiffres": "effet compteur (0,6 a 1 s)",
-    "badge": "pastille blanche en haut (ex. CAS CLIENT)",
-    "taille_titre_px": 120
+  "mode_mot_fort": {
+   "quand": "resultat, chiffre, mot choc - environ 1 phrase sur 4",
+   "disposition": "EMPILE ET CENTRE (plus d'escalier) : petits mots au-dessus en majuscules, mot fort en dessous tres grand, en majuscules, colore",
+   "petits_mots": {
+    "police": "Figtree ExtraBold",
+    "taille_px": 46,
+    "casse": "MAJUSCULES",
+    "couleur": "#FFFFFF"
+   },
+   "mot_fort": {
+    "police": "Figtree Black",
+    "taille_px": 150,
+    "casse": "MAJUSCULES",
+    "couleur": "jaune ou rouge"
+   }
   },
-  "visuels": {
-    "captures_ecran": "dans un iPhone ou un ecran d'ordinateur qui entre en glissant et pivote legerement ; intervenant flou derriere",
-    "produits": "detoures au centre, ombre portee legere, lente rotation ou zoom",
-    "lieux": "plein ecran avec zoom lent (Ken Burns, 100% -> 108%)",
-    "graphiques": "barres (jaune = positif, rouge = negatif), courbe neon jaune qui se dessine, calendrier, coches jaunes sur l'image",
-    "teinte": "teinte rouge fonce sur l'image pendant les moments forts (le visage reste lisible)"
+  "doublons": "un mot deja affiche en gros (etiquette, compteur, titre, jauge, tampon, barres) n'est PAS repete en sous-titre (automatique)",
+  "style": "blocs",
+  "reference_apparition": "video Marketing-rapporte (dossier Podcast interne)",
+  "blocs": {
+   "police_fine": "Figtree Regular",
+   "police_forte": "Figtree Bold",
+   "taille_petite_px": 56,
+   "taille_moyenne_px": 74,
+   "taille_forte_px": 92,
+   "regle_tailles": "ligne longue (plus de 11 caracteres) : fine et petite ; ligne courte : fine et plus grande ; ligne avec un mot cle : en gras et la plus grande",
+   "decalages_px": [
+    0
+   ],
+   "mots_par_ligne": "1 a 3",
+   "lignes_par_bloc": "1 a 3 (une phrase)",
+   "alignement": "toutes les lignes centrees (pas de decalage)",
+   "duree_de_vie": "un bloc = une partie de phrase : il s'efface des que l'idee est dite (ponctuation, pause, ou 1 s apres la fin de sa premiere ligne)"
+  }
+ },
+ "titres_et_chiffres": {
+  "style": "etiquettes : cartes arrondies inclinees (blanches ou jaunes) avec ombre, texte Figtree ExtraBold MAJUSCULES noir ; peuvent etre barrees d'un trait rouge",
+  "police": "Figtree ExtraBold / Black",
+  "couleur": "chiffres en jaune",
+  "chiffres": "effet compteur (0,6 a 1 s)",
+  "badge": "pastille blanche en haut (ex. CAS CLIENT)",
+  "taille_titre_px": 120
+ },
+ "visuels": {
+  "captures_ecran": "dans un iPhone ou un ecran d'ordinateur qui entre en glissant et pivote legerement ; intervenant flou derriere",
+  "produits": "detoures au centre, ombre portee legere, lente rotation ou zoom",
+  "lieux": "plein ecran avec zoom lent (Ken Burns, 100% -> 108%)",
+  "graphiques": "barres (jaune = positif, rouge = negatif), courbe neon jaune qui se dessine, calendrier, coches jaunes sur l'image",
+  "teinte": "teinte rouge fonce sur l'image pendant les moments forts (le visage reste lisible)"
+ },
+ "rythme_de_coupe": {
+  "style": "dynamique maitrise",
+  "accroche_0_3s": "tres rapide, environ 1 plan par seconde",
+  "ensuite": "1 animation toutes les 2 a 3 secondes ; chaque element reste AU MOINS 2 s a l'ecran (le temps de le lire)",
+  "silences": "tous coupes : pause max 0,35 s ; seuil de silence CALIBRE automatiquement sur chaque fichier (outil derush)",
+  "hesitations": "couper les euh, bah, hum",
+  "punch_in": "zoom sec a 110% sur les phrases cles",
+  "inserts_visuels": "frequents (captures, chiffres) pour relancer l'attention",
+  "variante_linkedin": "meme montage mais plans de 3 a 5 s, moins de punch-in",
+  "variete": "ne pas enchainer deux fois le meme type d'animation ; varier etiquettes, compteurs, jauge, tampon, surligneur, icones, graphiques",
+  "cadrage": "la tete ne doit jamais etre coupee : renseigner haut_de_tete_px dans effets.json (protection automatique), cadrages doux (110 % max)",
+  "dynamisme": "3 a 5 risers par video, avant les moments forts (accroche, revelation, chiffre, conclusion) : la camera avance doucement pendant la montee, puis impact + petite secousse ou flash leger. Video amelioree avant le montage (debruitage leger, nettete, voix egalisee et compressee)."
+ },
+ "transitions": {
+  "coupes_seches_pourcentage": 80,
+  "flou_de_vitesse_whip": {
+   "duree_s": 0.2,
+   "quand": "passage intervenant <-> visuel, 3 a 5 fois par video"
   },
-  "rythme_de_coupe": {
-    "style": "dynamique maitrise",
-    "accroche_0_3s": "tres rapide, environ 1 plan par seconde",
-    "ensuite": "1 animation toutes les 2 a 3 secondes ; chaque element reste AU MOINS 2 s a l'ecran (le temps de le lire)",
-    "silences": "tous coupes : pause max 0,35 s ; seuil de silence CALIBRE automatiquement sur chaque fichier (outil derush)",
-    "hesitations": "couper les euh, bah, hum",
-    "punch_in": "zoom sec a 110% sur les phrases cles",
-    "inserts_visuels": "frequents (captures, chiffres) pour relancer l'attention",
-    "variante_linkedin": "meme montage mais plans de 3 a 5 s, moins de punch-in",
-    "variete": "ne pas enchainer deux fois le meme type d'animation ; varier etiquettes, compteurs, jauge, tampon, surligneur, icones, graphiques",
-    "cadrage": "la tete ne doit jamais etre coupee : renseigner haut_de_tete_px dans effets.json (protection automatique), cadrages doux (110 % max)"
+  "glitch": {
+   "intensite": "legere",
+   "quand": "chiffres qui changent, mots du type has been / ringardise"
+  }
+ },
+ "son": {
+  "volume_final_lufs": -14,
+  "true_peak_dbtp": -1,
+  "voix": "debruitee, egalisee, compressee legerement",
+  "musique": {
+   "style": "nappe minimale (generee par le moteur ou morceau libre de droits)",
+   "niveau_sous_la_voix_db": -10,
+   "ducking": true,
+   "droits": "libre de droits usage commercial ou fournie par le client"
   },
-  "transitions": {
-    "coupes_seches_pourcentage": 80,
-    "flou_de_vitesse_whip": {
-      "duree_s": 0.2,
-      "quand": "passage intervenant <-> visuel, 3 a 5 fois par video"
-    },
-    "glitch": {
-      "intensite": "legere",
-      "quand": "chiffres qui changent, mots du type has been / ringardise"
-    }
-  },
-  "son": {
-    "volume_final_lufs": -14,
-    "true_peak_dbtp": -1,
-    "voix": "debruitee, egalisee, compressee legerement",
-    "musique": {
-      "style": "nappe minimale (generee par le moteur ou morceau libre de droits)",
-      "niveau_sous_la_voix_db": -10,
-      "ducking": true,
-      "droits": "libre de droits usage commercial ou fournie par le client"
-    },
-    "bruitages": {
-      "nombre_par_video": "15 a 20, doux",
-      "regle": "2 a 4 dB SOUS la voix ; jamais plus de 6 dB au-dessus (mesure avant le rendu)",
-      "types": [
-        "page (froissement) pour les etiquettes",
-        "clic boise pour les coches",
-        "bulle pour les apparitions",
-        "souffle pour les titres, teintes et jauges",
-        "basse sourde pour les chiffres et tampons",
-        "cloche douce quand un objectif est atteint"
-      ],
-      "a_eviter": "pop, tic et montee (juges agacants le 01/12/2026)"
-    }
-  },
-  "debut_et_fin": {
-    "habillage": "aucun logo",
-    "debut": "commencer directement sur la phrase la plus forte, avec des etiquettes des la premiere seconde",
-    "fin": "assombrissement puis etiquette jaune qui reprend l'accroche (effet boucle)",
-    "logo_pendant_la_video": false,
-    "ecran_de_fin": false
-  },
-  "mots_a_corriger": {
-    "LOCALISY": [
-      "Localisy",
-      "localisy",
-      "Localisie",
-      "Localizy",
-      "Locali-sy",
-      "Local is y",
-      "Localiser",
-      "Localisé",
-      "Locally sy",
-      "Lokalisy",
-      "Localazy",
-      "Locallisy"
-    ]
-  },
-  "mots_a_corriger_note": "Toujours ecrire LOCALISY en majuscules. Attention : ne remplacer 'localiser' / 'localise' que si le contexte parle de l'agence."
+  "bruitages": {
+   "nombre_par_video": "15 a 20, doux",
+   "regle": "2 a 4 dB SOUS la voix ; jamais plus de 6 dB au-dessus (mesure avant le rendu)",
+   "types": [
+    "page (froissement) pour les etiquettes",
+    "clic boise pour les coches",
+    "bulle pour les apparitions",
+    "souffle pour les titres, teintes et jauges",
+    "basse sourde pour les chiffres et tampons",
+    "cloche douce quand un objectif est atteint",
+    "riser doux (souffle qui monte) avant un moment fort, suivi d'un impact sourd",
+    "whoosh court sur les changements de plan"
+   ],
+   "a_eviter": "pop, tic et ancienne montee aigue (juges agacants le 01/12/2026) ; le riser doux est autorise depuis le 09/12/2026"
+  }
+ },
+ "debut_et_fin": {
+  "habillage": "aucun logo",
+  "debut": "commencer directement sur la phrase la plus forte, avec des etiquettes des la premiere seconde",
+  "fin": "assombrissement puis etiquette jaune qui reprend l'accroche (effet boucle)",
+  "logo_pendant_la_video": false,
+  "ecran_de_fin": false
+ },
+ "mots_a_corriger": {
+  "LOCALISY": [
+   "Localisy",
+   "localisy",
+   "Localisie",
+   "Localizy",
+   "Locali-sy",
+   "Local is y",
+   "Localiser",
+   "Localisé",
+   "Locally sy",
+   "Lokalisy",
+   "Localazy",
+   "Locallisy"
+  ]
+ },
+ "mots_a_corriger_note": "Toujours ecrire LOCALISY en majuscules. Attention : ne remplacer 'localiser' / 'localise' que si le contexte parle de l'agence."
 }
