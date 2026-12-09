@@ -91,4 +91,4 @@ Le rendu utilise le Chromium déjà installé dans l'environnement. S'il plante 
 ## Peu de vignettes, plus de mouvement (09/12/2026)
 - 3 vignettes maximum par vidéo (étiquettes, tampons, surligneurs).
 - Sur chaque changement de plan, alterner `{"type": "transition", "style": "panoramique", "temps": T, "son": false}` (glissé avec flou) et `"style": "lumiere"` (balayage de lumière), avec `{"type": "son", "fichier": "whoosh_court", "temps": T - 0.18}`.
-- Compléter avec zooms secs, risers, icônes, courbe, jauge, barres, coches, teinte et flash. Exemple : `Marketing_rapporte/montage/effets.json` (v4).
+- Compléter avec zooms secs, risers, courbe, jauge, barres, coches, teinte et flash. **Ne pas utiliser l'effet `icone`** (pictogrammes refusés le 09/12/2026). Exemple : `Marketing_rapporte/montage/effets.json` (v5).

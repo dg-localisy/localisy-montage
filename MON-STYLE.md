@@ -32,7 +32,8 @@
 ## Animations (une toutes les 2 à 3 secondes, chacune visible au moins 2 s)
 - **Jamais deux fois de suite le même style**, et **chaque style 3 à 4 fois maximum** dans une vidéo : alterner étiquettes, compteurs, jauge, tampon, surligneur, icônes, graphiques, coches.
 - **Rien sur le visage** : les animations se placent entre le menton et les sous-titres.
-- **Peu de vignettes** (3 maximum : étiquettes, tampons, surligneurs). Le reste en mouvement : transitions glissées, balayages de lumière, zooms, icônes, courbe, jauge, barres, coches.
+- **Peu de vignettes** (3 maximum : étiquettes, tampons, surligneurs). Le reste en mouvement : transitions glissées, balayages de lumière, zooms, courbe, jauge, barres, coches.
+- **Aucun pictogramme.**
 - Les mots écrits en gros par une animation **restent aussi en sous-titre**.
 - **Étiquettes** : cartes blanches ou jaunes, arrondies, inclinées, avec ombre. Elles peuvent être **barrées d'un trait rouge**.
 - **Badge** en haut (ex. « CAS CLIENT »).
