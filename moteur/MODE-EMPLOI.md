@@ -87,3 +87,8 @@ Le rendu utilise le Chromium déjà installé dans l'environnement. S'il plante 
 - 3 à 5 risers par vidéo suffisent, placés avant les moments forts. Les mettre partout les rend agaçants.
 - Pour améliorer une vidéo avant le montage (léger débruitage, netteté, voix plus claire) :
   `ffmpeg -i derush.mp4 -vf "hqdn3d=1.5:1.5:3:3,unsharp=5:5:0.55:5:5:0,eq=contrast=1.03:saturation=0.97" -af "highpass=f=75,afftdn=nr=10:nf=-50,equalizer=f=250:t=q:w=1.2:g=-1.5,equalizer=f=3200:t=q:w=1.5:g=2,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=2" -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -c:a aac -b:a 256k video_hq.mp4`
+
+## Peu de vignettes, plus de mouvement (09/12/2026)
+- 3 vignettes maximum par vidéo (étiquettes, tampons, surligneurs).
+- Sur chaque changement de plan, alterner `{"type": "transition", "style": "panoramique", "temps": T, "son": false}` (glissé avec flou) et `"style": "lumiere"` (balayage de lumière), avec `{"type": "son", "fichier": "whoosh_court", "temps": T - 0.18}`.
+- Compléter avec zooms secs, risers, icônes, courbe, jauge, barres, coches, teinte et flash. Exemple : `Marketing_rapporte/montage/effets.json` (v4).
