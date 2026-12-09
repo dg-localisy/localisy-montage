@@ -15,7 +15,8 @@ Règles clés de la charte :
 - Sous-titres : **par lignes entières, jamais mot par mot** (style de la vidéo « Marketing-rapporte ») : chaque ligne apparaît du flou au net, 1 à 3 lignes empilées, Figtree fine/petite pour les lignes longues, plus grande pour les courtes, **gras** pour les mots clés (`mots_cles`, couleur facultative). Blancs, ombre noire floue, y ≈ 1160, **lignes toutes centrées**. Chaque partie de phrase s'efface dès qu'elle est dite. Toujours indiquer `"script"` dans effets.json pour reprendre la ponctuation et les guillemets « » du script.
 - Rythme : une animation toutes les 2 à 3 s, chacune visible **au moins 2 s**, jamais deux fois de suite le même style. Silences coupés (pause max 0,35 s), zoom sec à 110 %. Tête jamais coupée : `haut_de_tete_px` dans effets.json.
 - Étiquettes inclinées (blanches/jaunes, barrables en rouge), badge, barres, courbe néon, calendrier, coches jaunes, teinte rouge, fin en boucle (voir `moteur/MODE-EMPLOI.md`). Ne jamais cacher le visage : vérifier les aperçus.
-- Son : musique 10 dB sous la voix, bruitages doux (page, clic, bulle, souffle, basse, cloche) 2 à 4 dB sous la voix (jamais plus de +6 dB), **-14 LUFS**, pic ≤ -1 dB.
+- Son : musique 10 dB sous la voix, bruitages doux (page, clic, bulle, souffle, basse, cloche, whoosh court) 2 à 4 dB sous la voix (jamais plus de +6 dB), **-14 LUFS**, pic ≤ -1 dB.
+- Dynamisme : 3 à 5 `riser` par vidéo avant les moments forts (son qui monte + caméra qui avance, puis impact, secousse ou flash). Vidéo améliorée avant le montage (voir `moteur/MODE-EMPLOI.md`).
 - Pas d'intro avec logo, pas d'écran de fin ; la fin reprend l'accroche (effet boucle).
 - Toujours écrire **LOCALISY** en majuscules. Scribe l'entend souvent mal (Localazy, Localizi…) : corrections dans `mots_a_corriger`.
 - Zones à éviter pour le texte : 220 px en haut, 420 px en bas, 140 px à droite.

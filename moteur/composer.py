@@ -53,13 +53,36 @@ SFX = {
     "cloche": "aevalsrc='(0.3*sin(2*PI*660*t)*exp(-3*t)+0.2*sin(2*PI*990*t)*exp(-4*t)+0.1*sin(2*PI*1320*t)*exp(-5*t))*(1-exp(-60*t))':d=1.2:s=48000",
     # page : froissement de papier tres court (etiquettes)
     "page": "anoisesrc=d=0.18:c=white:a=0.8,highpass=f=1800,lowpass=f=7000,volume='exp(-28*t)':eval=frame",
+    # --- dynamisme (09/12/2026) ---
+    # riser : souffle qui monte doucement (filtre qui s'ouvre) + note qui glisse vers l'aigu, 1,6 s, s'arrete net
+    "riser": "aevalsrc='(0.32*sin(2*PI*(110*t+95*t*t))+0.18*sin(2*PI*(220*t+190*t*t)))*pow(t/1.6,2.2)':d=1.6:s=48000[a];"
+             "anoisesrc=d=1.6:c=pink:a=0.7,highpass=f=300,volume='pow(t/1.6,2.6)':eval=frame,"
+             "lowpass=f=6000[b];[a][b]amix=inputs=2:normalize=0,afade=t=out:st=1.55:d=0.05",
+    # impact doux : coup sourd et rond avec un peu d'air, sans claquement agressif
+    "impact_doux": "aevalsrc='0.9*sin(2*PI*(62-18*t)*t)*exp(-5*t)*(1-exp(-200*t))+0.25*(random(0)-0.5)*exp(-30*t)':d=0.9:s=48000,lowpass=f=1800",
+    # whoosh court : passage d'air rapide (changements de plan, entrees d'animations)
+    "whoosh_court": "anoisesrc=d=0.32:c=pink:a=0.9,bandpass=f=1200:width_type=o:w=2,"
+                    "volume='pow(sin(PI*t/0.32),3)':eval=frame,lowpass=f=6000",
 }
 # charte v2 : quel son pour quel effet (plus doux que pop / tic / montee)
 SONS_V2 = {"etiquettes": "page", "badge": "bulle", "teinte": "souffle", "courbe": "souffle", "barres": "bulle",
            "coches": "clic", "compteur": "basse", "titre": "souffle", "icone": "bulle", "jauge": "souffle",
            "tampon": "basse", "surligneur": "souffle", "calendrier": "page"}
 # volume de chaque son doux, mesure pour qu'il reste 2 a 4 dB SOUS la voix (charte : jamais plus de +6 dB)
-VOLUMES_V2 = {"souffle": 0.32, "bulle": 0.28, "basse": 0.106, "cloche": 0.124, "page": 0.19, "clic": 0.26}
+VOLUMES_V2 = {"souffle": 0.32, "bulle": 0.28, "basse": 0.106, "cloche": 0.124, "page": 0.19, "clic": 0.26,
+              "riser": 0.13, "impact_doux": 0.12, "whoosh_court": 0.42}
+
+def deplier_dynamisme(effets):
+    """Un effet "riser" {fin, duree, impact, flash, secousse} devient : son qui monte jusqu'a "fin",
+    poussee lente de la camera, puis (au choix) impact sonore, flash blanc et secousse au moment "fin"."""
+    plus = []
+    for e in effets:
+        if e["type"] != "riser": continue
+        d = e.get("duree", 1.6); e["debut"] = round(e["fin"] - d, 3)
+        if e.get("impact", True): plus.append({"type": "son", "fichier": "impact_doux", "temps": e["fin"], "volume": e.get("volume_impact")})
+        if e.get("flash"): plus.append({"type": "flash", "temps": e["fin"], "force": e.get("flash") if isinstance(e.get("flash"), (int, float)) and not isinstance(e.get("flash"), bool) else 0.45})
+        if e.get("secousse"): plus.append({"type": "secousse", "debut": e["fin"], "fin": round(e["fin"] + 0.35, 3), "force": 18})
+    effets.extend(plus)
 
 def fabriquer_sfx():
     os.makedirs(os.path.join(PUBLIC, "sfx"), exist_ok=True)
@@ -225,6 +248,14 @@ def sons_des_effets(effets, v2=False):
                                     "volume": VOLUMES_V2.get(f, v) if v2 else v})
     for e in effets:
         ty = e["type"]
+        if ty == "riser":
+            if e.get("son") is not False: add("riser", e["fin"] - 1.6, 0); S[-1]["volume"] = e.get("volume_son", VOLUMES_V2["riser"])
+            continue
+        if ty == "son":
+            add(e["fichier"], e["temps"], 0.3)
+            if e.get("volume"): S[-1]["volume"] = e["volume"]
+            continue
+        if ty in ("flash", "secousse"): continue
         if v2 and ty in SONS_V2 and e.get("son") is not False and not isinstance(e.get("son"), str):
             n0 = len(S); son = SONS_V2[ty]
             if ty == "etiquettes":
@@ -362,6 +393,7 @@ def main():
     v2 = "jaune" in couls
     mpg = re.findall(r"\d+", str(ch["sous_titres"]["mode_normal"].get("mots_par_groupe", "2 a 4")))
     effets = fx["effets"]
+    deplier_dynamisme(effets)
     cacher_mots_affiches(mots, effets)
     mots_st = [m for m in mots if not m.get("cache")]      # mots du sous-titre (sans ceux deja affiches en gros)
     groupes = grouper(mots_st, max_mots=int(mpg[-1]) if mpg else 4)

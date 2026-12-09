@@ -38,6 +38,18 @@ const camera = (p: Props, t: number) => {
     const a = clamp((t - z.debut) / r), b = clamp((z.fin - t) / r);
     s *= 1 + ((z.echelle ?? 1.2) - 1) * easeInOut(Math.min(a, b));
   }
+  // riser : la camera avance doucement pendant la montee (jusqu'a +5 %), puis revient d'un coup a l'impact
+  for (const r of p.effets.filter((e) => e.type === 'riser' && e.pousser !== false && t >= e.debut && t < e.fin)) {
+    s *= 1 + (r.poussee ?? 0.05) * easeIn(clamp((t - r.debut) / (r.fin - r.debut)));
+  }
+  // secousse : petits sauts qui s'amortissent (le zoom grossit un peu pour ne jamais montrer de bord noir)
+  let sx = 0, sy = 0;
+  for (const q of p.effets.filter((e) => e.type === 'secousse' && t >= e.debut && t < e.fin)) {
+    const u = (t - q.debut) / (q.fin - q.debut), f = (q.force ?? 18) * (1 - u) * (1 - u);
+    const k = Math.floor(t * 30);
+    sx += (random(`sx${k}`) - 0.5) * 2 * f; sy += (random(`sy${k}`) - 0.5) * 2 * f;
+    s *= 1 + 0.025 * (1 - u);
+  }
   let px = 0;
   for (const w of p.effets.filter((e) => e.type === 'transition' && e.style === 'panoramique')) {
     const d = w.duree ?? 0.34, u = (t - (w.temps - d / 2)) / d;
@@ -45,7 +57,7 @@ const camera = (p: Props, t: number) => {
   }
   // protection de la tete : le haut du crane (teteY dans l'image d'origine) reste a margeTete px du bord haut,
   // sans jamais decouvrir de bande noire (deplacement limite a ce que le zoom permet)
-  let x = c.x, y = c.y;
+  let x = c.x + sx, y = c.y + sy;
   if (p.teteY !== undefined) {
     const yMin = (p.margeTete ?? 80) - (960 + (p.teteY - 960) * s);
     y = Math.max(y, yMin);
@@ -75,6 +87,7 @@ export const Video: React.FC<Props> = (p) => {
   const glb = gl ? 1 + (random(`glb${frame}`) - 0.5) * 0.5 : 1;
   // pas de flou sur une coupe seche (changement de cadrage ou zoom sec) : seulement sur les mouvements continus
   const sautSec = (p.coupes ?? []).some((c) => c > t - 1 / fps && c <= t) ||
+    p.effets.some((e) => (e.type === 'riser' && e.fin > t - 1.5 / fps && e.fin <= t + 0.5 / fps) || (e.type === 'secousse' && t >= e.debut && t < e.fin)) ||
     p.effets.some((e) => e.type === 'zoom' && (e.rampe ?? 0.3) <= 0 && ((e.debut > t - 1 / fps && e.debut <= t) || (e.fin > t - 1 / fps && e.fin <= t)));
   const flouZoom = sautSec ? 0 : Math.min(14, Math.abs(cam.s - camAv.s) * fps * 9);
   const flouPano = Math.min(60, Math.abs(cam.px - camAv.px) / 6);
@@ -145,6 +158,8 @@ export const Video: React.FC<Props> = (p) => {
         visible={(1 - kt) * (fin && t >= fin.debut ? 0 : 1) * (actifs(p.effets, 'accroche', t).length ? 0 : 1)} />
 
       {p.effets.filter((e) => e.type === 'transition' && e.style === 'lumiere').map((e, i) => <Lumiere key={'l' + i} t={t} e={e} th={th} />)}
+      {p.effets.filter((e) => e.type === 'flash' && t >= e.temps && t < e.temps + 0.3).map((e, i) => (
+        <AbsoluteFill key={'fl' + i} style={{background: '#FFFFFF', opacity: (e.force ?? 0.45) * Math.pow(1 - (t - e.temps) / 0.3, 2)}} />))}
       {fin && <CarteFin t={t} e={fin} th={th} />}
       <Grain frame={frame} force={p.ambiance.grain} />
 
