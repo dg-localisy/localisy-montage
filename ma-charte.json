@@ -98,8 +98,8 @@
   "contour": "aucun",
   "position": {
    "ancrage": "centre horizontal",
-   "hauteur_px": 1160,
-   "description": "sous la poitrine, au-dessus de la zone des boutons (abaisse le 01/12/2026 a la demande de l'utilisatrice)"
+   "hauteur_px": 1300,
+   "description": "bas de l'image (y = 1300), sous les animations, au-dessus de la zone des boutons (abaisse le 01/12 puis le 09/12/2026 a la demande de l'utilisatrice)"
   },
   "apparition": "PAR LIGNES ENTIERES (jamais mot par mot) : chaque ligne apparait d'un coup, du flou au net (0,12 s), quand on commence a la dire ; 1 a 3 lignes s'empilent, legerement decalees ; le bloc s'efface (net -> flou) a la fin de la phrase",
   "mode_normal": {
@@ -173,9 +173,10 @@
   "punch_in": "zoom sec a 110% sur les phrases cles",
   "inserts_visuels": "frequents (captures, chiffres) pour relancer l'attention",
   "variante_linkedin": "meme montage mais plans de 3 a 5 s, moins de punch-in",
-  "variete": "ne pas enchainer deux fois le meme type d'animation ; varier etiquettes, compteurs, jauge, tampon, surligneur, icones, graphiques",
+  "variete": "varier les effets : jamais deux fois de suite le meme style, et chaque style au maximum 3 a 4 fois par video (etiquettes, surligneur, tampon, icone, courbe, jauge, barres, coches, teinte, zoom...)",
   "cadrage": "la tete ne doit jamais etre coupee : renseigner haut_de_tete_px dans effets.json (protection automatique), cadrages doux (110 % max)",
-  "dynamisme": "3 a 5 risers par video, avant les moments forts (accroche, revelation, chiffre, conclusion) : la camera avance doucement pendant la montee, puis impact + petite secousse ou flash leger. Video amelioree avant le montage (debruitage leger, nettete, voix egalisee et compressee)."
+  "dynamisme": "3 a 5 risers par video, avant les moments forts (accroche, revelation, chiffre, conclusion) : la camera avance doucement pendant la montee, puis impact + petite secousse ou flash leger. Video amelioree avant le montage (debruitage leger, nettete, voix egalisee et compressee).",
+  "placement": "rien sur le visage : toutes les animations dans la bande entre le menton et les sous-titres (environ y = 0,50 a 0,63 de la hauteur, soit 960 a 1220 px), sous-titres a 1300 px ; verifier chaque apercu"
  },
  "transitions": {
   "coupes_seches_pourcentage": 80,
